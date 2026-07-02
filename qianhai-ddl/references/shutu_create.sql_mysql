@@ -1,0 +1,2974 @@
+-- qhdata_stxz_agile_analysis.analysis_default_modules definition
+use qhdata_stxz_agile_analysis;
+CREATE TABLE `analysis_default_modules` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `type` int(11) NOT NULL COMMENT '方法类型，1：趋势分析、2：结构分析、3：个体分析、4：空间分布分析',
+  `shape` int(11) NOT NULL COMMENT '图表类型，不同的模块类型（TYPE字段），会有不同的图表类型',
+  `analysis_directories_objs_id` bigint(20) NOT NULL COMMENT '分析稿ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_analysis_default_modules_idx_qhdata_stxz_agile_analys_924b22` (`analysis_directories_objs_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=11458 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏捷分析-模块的默认图形';
+
+
+-- qhdata_stxz_agile_analysis.analysis_directories_objs definition
+
+CREATE TABLE `analysis_directories_objs` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(180) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件夹名称、模板名称',
+  `type` tinyint(4) DEFAULT NULL COMMENT '类型（1：文件夹，2：模板）',
+  `parent_id` bigint(20) NOT NULL COMMENT '父级文件夹ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `is_shared` int(11) NOT NULL DEFAULT '0' COMMENT '是否共享，0：否、1：是',
+  `priority` bigint(20) NOT NULL DEFAULT '0' COMMENT '排序值，从小到大排序',
+  `status` tinyint(4) DEFAULT '1' COMMENT '状态（1：正常）',
+  `template_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '分析稿配置',
+  `using_at` tinyint(4) DEFAULT '1' COMMENT '使用于，1：普通分析稿、2：过程稿、3：动态收藏',
+  `old_id` bigint(20) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_analysis_directories_objs_idx_qhdata_stxz_agile_analy_4f6411` (`parent_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=4292 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏捷分析-文件夹和模板表';
+
+
+-- qhdata_stxz_agile_analysis.analysis_index_systems definition
+
+CREATE TABLE `analysis_index_systems` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `index_system_id` bigint(20) NOT NULL COMMENT '指标体系ID',
+  `analysis_directories_objs_id` bigint(20) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `is_default` tinyint(4) NOT NULL DEFAULT '0' COMMENT '是否默认指标库（敏捷分析单独库）： 0，否；1，是；',
+  PRIMARY KEY (`id`),
+  KEY `idx_analysis_index_systems_idx_qhdata_stxz_agile_analysis_a2de10` (`analysis_directories_objs_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10122 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏捷分析-模板依赖的指标体系';
+
+
+-- qhdata_stxz_agile_analysis.analysis_indexes definition
+
+CREATE TABLE `analysis_indexes` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `index_id` bigint(20) NOT NULL COMMENT '指标ID',
+  `index_type` int(11) NOT NULL COMMENT '指标类型，冗余字段，1：明细、2：宏观、3：派生、4：二次派生',
+  `using_at` int(11) NOT NULL DEFAULT '1' COMMENT '使用于，1：普通分析稿、2：过程稿、3：动态收藏',
+  `page_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '页面配置',
+  `analysis_directories_objs_id` bigint(20) NOT NULL COMMENT '模板ID',
+  `status` tinyint(4) NOT NULL DEFAULT '1' COMMENT '状态，1：正常、2：未扫描表字段',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `override_page_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '可覆盖的简易页面配置（目前仅存放全局配置、对比），JSON格式',
+  `is_changed` int(11) NOT NULL DEFAULT '0' COMMENT '指标是否被修改  0：未修改  1：已修改',
+  `module_updated` tinyint(4) DEFAULT '0',
+  `old_id` bigint(20) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `custom_id` bigint(20) DEFAULT '0' COMMENT '指标自定义配置id',
+  `default_area` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '默认分析地区，json格式',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_agile_analysis_analysis_indexes_index_id` (`index_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=77095 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏捷分析-模块所使用的指标';
+
+
+-- qhdata_stxz_agile_analysis.analysis_indexes_override_page_configs definition
+
+CREATE TABLE `analysis_indexes_override_page_configs` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `object_id` bigint(20) NOT NULL,
+  `object_type` tinyint(4) NOT NULL,
+  `override_page_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '可覆盖的简易页面配置（目前仅存放全局配置、对比），JSON格式',
+  `analysis_indexes_id` bigint(20) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- qhdata_stxz_agile_analysis.analysis_modules definition
+
+CREATE TABLE `analysis_modules` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(45) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '模块名',
+  `type` int(11) NOT NULL COMMENT '模块类型，1：趋势分析、2：结构分析、3：个体分析、4：空间分布分析、5：制图制表',
+  `is_changed` int(11) NOT NULL DEFAULT '0' COMMENT '是否编辑过？用在修改分析方法时，判断是否需要替换图表',
+  `using_at` int(11) NOT NULL DEFAULT '1' COMMENT '使用于，1：普通类型、2：过程稿、3：动态收藏',
+  `is_original` int(11) NOT NULL DEFAULT '0' COMMENT '是否为原始图表（非手动添加），0：否、1：是',
+  `cal_method` int(11) NOT NULL DEFAULT '1' COMMENT '统计方法，1：跟随指标配置、2：求和、3：平均、4：计数、5：去重计数',
+  `status` int(11) NOT NULL DEFAULT '1' COMMENT '状态，除了1以外其它状态都为异常状态，具体含义从枚举类STATUS查看：1：正常、2：所属指标被删除、3：缺少时间期字段、20-39：趋势分析错误、40-59：结构分析错误、60-79：个体分析错误、80-99：空间分析错误；',
+  `analysis_modules_indexes_id` bigint(20) NOT NULL,
+  `module_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '图表配置（弹框），JSON格式，用于配置弹窗的内容，控制计算等',
+  `index_id` bigint(20) NOT NULL COMMENT '冗余字段，指标ID',
+  `show_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '展示配置，JSON格式，用于自定义当前图表展示的形式',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `analysis_directories_objs_id` bigint(20) DEFAULT NULL COMMENT '冗余字段，分析稿ID',
+  `occur_period_field` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '时间期字段',
+  `old_module_id` bigint(20) DEFAULT NULL,
+  `is_dynamic_collected` int(11) DEFAULT '0',
+  `old_id` bigint(20) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `is_show_label` int(11) DEFAULT NULL COMMENT '是否显示数据标签：1显示 0不显示',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=73020 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='模板表';
+
+
+-- qhdata_stxz_agile_analysis.analysis_modules_show_configs definition
+
+CREATE TABLE `analysis_modules_show_configs` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `object_id` bigint(20) NOT NULL COMMENT '对象ID',
+  `object_type` tinyint(4) NOT NULL COMMENT '对象类型，1：个人、2：专题、3：收藏',
+  `show_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '展示配置，JSON格式，用于自定义当前图表展示的形式',
+  `analysis_modules_id` bigint(20) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_analysis_modules_show_configs_idx_qhdata_stxz_agile_a_19a7d4` (`analysis_modules_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏捷分析-图表的展示配置';
+
+
+-- qhdata_stxz_agile_analysis.analysis_override_configs definition
+
+CREATE TABLE `analysis_override_configs` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `object_id` bigint(20) NOT NULL COMMENT '对象ID',
+  `object_type` tinyint(4) NOT NULL COMMENT '对象类型，1：个人、2：专题、3：收藏',
+  `config` longtext COLLATE utf8mb4_unicode_ci COMMENT '配置，JSON格式',
+  `config_from_id` bigint(20) NOT NULL COMMENT '配置来源ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `config_from_type` tinyint(4) DEFAULT NULL COMMENT '配置来源类型，1：分析稿、2：指标、3：图表',
+  PRIMARY KEY (`id`),
+  KEY `analysis_override_configs.index1` (`object_id`,`object_type`,`config_from_id`,`config_from_type`)
+) ENGINE=InnoDB AUTO_INCREMENT=161 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='可由非本人覆盖的配置';
+
+
+-- qhdata_stxz_agile_analysis.analysis_user_view_index_system_update_records_log definition
+
+CREATE TABLE `analysis_user_view_index_system_update_records_log` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) DEFAULT NULL,
+  `system_id` bigint(20) DEFAULT NULL,
+  `view_time` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=228 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+
+
+
+
+-- qhdata_stxz_data_restaurant.application_classify_manage definition
+use qhdata_stxz_data_restaurant;
+
+CREATE TABLE `application_classify_manage` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '自增id',
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '分类名称',
+  `priority` bigint(20) DEFAULT '0' COMMENT '拖拽排序字段',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_application_classify_manage_idx_qhdata_stxz_data_rest_516e3e` (`id`,`priority`)
+) ENGINE=InnoDB AUTO_INCREMENT=76 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据应用分类管理表';
+
+
+-- qhdata_stxz_data_restaurant.application_manage definition
+
+CREATE TABLE `application_manage` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '自增id',
+  `name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '应用名称',
+  `description` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '应用描述',
+  `clicks` int(11) DEFAULT '0' COMMENT '点击数',
+  `source` tinyint(4) NOT NULL COMMENT '应用来源 1：配置类应用（专题） 2：研发类应用',
+  `thematic_id` bigint(20) DEFAULT NULL COMMENT '当应用来源为配置类应用时存的专题id',
+  `app_url` longtext COLLATE utf8mb4_unicode_ci COMMENT '当应用来源为研发类应用时存的研发类应用的应用链接',
+  `cover_image_url` longtext COLLATE utf8mb4_unicode_ci COMMENT '封面图片链接',
+  `all_visible` tinyint(4) DEFAULT NULL COMMENT '权限管理全部用户 0：非全部用户 1：全部用户',
+  `label_id` bigint(20) NOT NULL COMMENT '分类id',
+  `all_visible_time` timestamp NULL DEFAULT NULL COMMENT '最近一次勾选全部可见的时间',
+  `priority` bigint(20) DEFAULT '0' COMMENT '列表拖拽排序字段',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `created_by` bigint(20) DEFAULT NULL COMMENT '创建人',
+  `last_modified_by` bigint(20) DEFAULT NULL COMMENT '最后修改人',
+  `deleted_by` bigint(20) DEFAULT NULL COMMENT '删除人',
+  PRIMARY KEY (`id`),
+  KEY `idx_application_manage_idx_qhdata_stxz_data_restaurant_ap_4e794d` (`id`,`priority`)
+) ENGINE=InnoDB AUTO_INCREMENT=140 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据应用表';
+
+
+-- qhdata_stxz_data_restaurant.application_user_permission definition
+
+CREATE TABLE `application_user_permission` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) NOT NULL COMMENT '用户id',
+  `application_id` bigint(20) NOT NULL COMMENT '应用id',
+  `status` tinyint(4) NOT NULL DEFAULT '0',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=355 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='权限表';
+
+
+-- qhdata_stxz_data_restaurant.application_user_record definition
+
+CREATE TABLE `application_user_record` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) NOT NULL,
+  `application_id` bigint(20) NOT NULL,
+  `status` tinyint(4) NOT NULL DEFAULT '0',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1031 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户读取记录';
+
+
+
+
+
+
+
+
+
+
+-- qhdata_stxz_dms.dms_db definition
+use qhdata_stxz_dms;
+CREATE TABLE `dms_db` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `instance_id` bigint(20) NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status` tinyint(4) DEFAULT NULL,
+  `user_id` bigint(20) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `schema_name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10448 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- qhdata_stxz_dms.dms_db_auth definition
+
+CREATE TABLE `dms_db_auth` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `instance_id` bigint(20) NOT NULL COMMENT '实例ID',
+  `db_id` bigint(20) NOT NULL COMMENT '数据库ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `tag_flag` tinyint(4) DEFAULT NULL COMMENT '是否可打标 0否 1是',
+  `visible_table` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '可见表，逗号隔开；ALL ：全部',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10446 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据库权限用户';
+
+
+-- qhdata_stxz_dms.dms_db_manager definition
+
+CREATE TABLE `dms_db_manager` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `instance_id` bigint(20) NOT NULL COMMENT '实例ID',
+  `db_id` bigint(20) NOT NULL COMMENT '数据库ID',
+  `manager_id` bigint(20) NOT NULL COMMENT '管理人ID',
+  `user_id` bigint(20) DEFAULT NULL COMMENT '用户ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=11076 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据库管理人';
+
+
+-- qhdata_stxz_dms.dms_field definition
+
+CREATE TABLE `dms_field` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `table_id` bigint(20) NOT NULL COMMENT '表ID',
+  `db_id` bigint(20) NOT NULL COMMENT '库ID',
+  `instance_id` bigint(20) NOT NULL COMMENT '实例ID',
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段名称',
+  `comments` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '注释',
+  `data_type` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段数据类型',
+  `user_id` bigint(20) DEFAULT NULL COMMENT '用户ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=824463 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='字段表';
+
+
+-- qhdata_stxz_dms.dms_instance definition
+
+CREATE TABLE `dms_instance` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `type` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '类型，MYSQL,DM',
+  `name` varchar(127) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '名称',
+  `driver_class` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '驱动类',
+  `ip` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '实例URL',
+  `port` int(11) DEFAULT NULL COMMENT '端口号',
+  `username` varchar(127) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '用户名',
+  `password` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '密码',
+  `status` tinyint(4) DEFAULT NULL COMMENT '状态，0：正常 1：异常',
+  `sync_status` tinyint(4) DEFAULT NULL COMMENT '库表同步状态 0：同步中 1：同步完成',
+  `user_id` bigint(20) DEFAULT NULL COMMENT '用户ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=312 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='实例表';
+
+
+-- qhdata_stxz_dms.dms_table definition
+
+CREATE TABLE `dms_table` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `instance_id` bigint(20) NOT NULL COMMENT '实例ID',
+  `db_id` bigint(20) NOT NULL COMMENT '数据库ID',
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '表名称',
+  `comments` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '表的注释',
+  `user_id` bigint(20) DEFAULT NULL COMMENT '用户ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=62748 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据表';
+
+
+-- qhdata_stxz_dms.dms_table_filter definition
+
+CREATE TABLE `dms_table_filter` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `table_id` bigint(20) NOT NULL COMMENT '所属表名',
+  `filter_id` bigint(20) NOT NULL COMMENT '筛选器ID',
+  `user_id` bigint(20) DEFAULT NULL COMMENT '用户ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10701 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='筛选器关联表';
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- qhdata_stxz_forms.drill_down_group definition
+use qhdata_stxz_forms;
+
+CREATE TABLE `drill_down_group` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '自增ID',
+  `form_id` bigint(20) DEFAULT NULL COMMENT '报表ID',
+  `template_id` bigint(20) DEFAULT NULL COMMENT '模板ID',
+  `name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '下钻分组名称',
+  `level_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '下钻分组的层级配置',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_forms_drill_down_group_form_id` (`form_id`),
+  KEY `idx_qhdata_stxz_forms_drill_down_group_template_id` (`template_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=226 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='下钻分组表';
+
+
+-- qhdata_stxz_forms.dynamic_resource definition
+
+CREATE TABLE `dynamic_resource` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `resource_id` bigint(20) NOT NULL,
+  `condition` longtext,
+  `condition_hash` varchar(255) DEFAULT NULL,
+  `static_text` longtext,
+  `status` tinyint(4) DEFAULT NULL,
+  `expired_time` timestamp NULL DEFAULT NULL,
+  `time_granule` tinyint(4) DEFAULT NULL,
+  `option_date` longtext,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  UNIQUE KEY `id_90762908750000` (`id`),
+  KEY `idx_dynamic_resource_resource_id` (`resource_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+-- qhdata_stxz_forms.filter_conditions definition
+
+CREATE TABLE `filter_conditions` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `obj_id` bigint(20) NOT NULL COMMENT '类型ID',
+  `template_id` bigint(20) NOT NULL COMMENT '模板ID',
+  `concat_type` tinyint(4) NOT NULL DEFAULT '1' COMMENT '连接符，1：AND、2：OR',
+  `operation` varchar(15) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '运算符号',
+  `range_end` varchar(1) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '右结束符号：)',
+  `field` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段英文名',
+  `filter_type` tinyint(4) DEFAULT '0' COMMENT '过滤类型',
+  `range_begin` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '左符号',
+  `compare_value` longtext COLLATE utf8mb4_unicode_ci COMMENT '对比值',
+  `obj_type` tinyint(4) NOT NULL COMMENT '类型，1：报表（将会用于整个报表）、2：派生参数、3：普通指标',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `config_json` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '筛选器配置JSON',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  `field_id` bigint(20) DEFAULT '0' COMMENT '字段ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `condition_template` (`template_id`,`obj_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=6056 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表筛选器';
+
+
+-- qhdata_stxz_forms.form definition
+
+CREATE TABLE `form` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '报表名称',
+  `parent_id` bigint(20) NOT NULL COMMENT '父亲ID',
+  `status` tinyint(4) DEFAULT '0' COMMENT '0 待刷新 1 刷新中  2 刷新成功  3刷新失败  4 编辑状态',
+  `template_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '模板配置',
+  `form_data` longtext COLLATE utf8mb4_unicode_ci COMMENT '报表数据',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `type` tinyint(4) DEFAULT NULL COMMENT '报表类型：1 文件夹 2 模板报表 3 空白报表',
+  `edit_data` longtext COLLATE utf8mb4_unicode_ci COMMENT '编辑后数据',
+  `refresh_type` tinyint(4) DEFAULT '0' COMMENT '刷新方式：0不刷新 1刷新',
+  `refresh_day` int(11) DEFAULT '1' COMMENT '每多少天刷新',
+  `last_fresh_time` timestamp NULL DEFAULT NULL COMMENT '数据最新更新时间',
+  `template_id` bigint(20) DEFAULT '0' COMMENT '模板ID',
+  `version` int(11) DEFAULT '1' COMMENT '版本号',
+  `priority` bigint(20) NOT NULL DEFAULT '0',
+  `manager_id` bigint(20) NOT NULL DEFAULT '0',
+  `message` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '业务日志消息',
+  `created_at` timestamp NOT NULL DEFAULT  CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `detail_id` bigint(20) DEFAULT '0' COMMENT '替换数据源来源ID',
+  `temporary_data` tinyint(4) DEFAULT '0' COMMENT '临时数据，1：临时数据 0：非临时数据；默认非临时数据',
+  `drill_down_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '下钻配置',
+  `crosstab_special_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '交叉表特殊配置',
+  PRIMARY KEY (`id`),
+  KEY `idx_form_user_id_status` (`user_id`,`status`),
+  KEY `idx_form_template_id` (`template_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3922 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表';
+
+
+-- qhdata_stxz_forms.form_dynamic definition
+
+CREATE TABLE `form_dynamic` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '状态：0 待刷新 1 刷新中  2 刷新成功  3刷新失败',
+  `form_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '报表ID',
+  `form_condition_hash` varchar(256) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '报表和条件的HASH值',
+  `dynamic_condition` varchar(2048) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '过滤条件',
+  `form_data` longtext COLLATE utf8mb4_unicode_ci COMMENT '报表数据',
+  `expired_time` timestamp NULL DEFAULT NULL COMMENT '过期时间',
+  `message` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '业务日志消息',
+  `created_at` timestamp NOT NULL DEFAULT  CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `drill_down_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '下钻配置',
+  `crosstab_special_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '交叉表专题配置',
+  PRIMARY KEY (`id`),
+  KEY `idx_form_dynamic_form_id` (`form_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10426 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态报表';
+
+
+-- qhdata_stxz_forms.form_share definition
+
+CREATE TABLE `form_share` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `form_id` bigint(20) NOT NULL COMMENT '报表ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `parent_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '父亲ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- qhdata_stxz_forms.template definition
+
+CREATE TABLE `template` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `name` varchar(45) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件夹名称',
+  `parent_id` bigint(20) NOT NULL COMMENT '父级ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `priority` bigint(20) NOT NULL DEFAULT '0' COMMENT '排序值，从大到小排序',
+  `manager_id` bigint(20) NOT NULL COMMENT '管理人ID',
+  `type` tinyint(4) DEFAULT NULL COMMENT '类型 类型（1：文件夹，2：模板）',
+  `table_ids` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '模板表ID 多个逗号分隔',
+  `instance_id` bigint(20) DEFAULT NULL COMMENT '数据库实例ID',
+  `db_name` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据库名称',
+  `table_name` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '表名称',
+  `sort_group_id` bigint(20) DEFAULT NULL COMMENT '全局排序对应的的TEMPLATE_GROUP表ID字段',
+  `form_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '模板设置的报表名称',
+  `table_left_corner_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '表格左上角名称',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  `crosstab_lock` tinyint(4) DEFAULT '0' COMMENT '交叉表数据锁定 0：不锁定  1：锁定',
+  `crosstab_special_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '交叉表特殊配置',
+  `level_group_display_type` tinyint(4) NOT NULL DEFAULT '0' ,
+  `web_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '前端页面配置',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_forms_template_parent_id` (`parent_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2638 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表模板表';
+
+
+-- qhdata_stxz_forms.template_bak definition
+
+CREATE TABLE `template_bak` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `name` varchar(45) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件夹名称',
+  `parent_id` bigint(20) NOT NULL COMMENT '父级ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `priority` bigint(20) NOT NULL DEFAULT '0' COMMENT '排序值，从大到小排序',
+  `manager_id` bigint(20) NOT NULL COMMENT '管理人ID',
+  `type` tinyint(4) DEFAULT NULL COMMENT '类型 类型（1：文件夹，2：模板）',
+  `table_ids` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '模板表ID 多个逗号分隔',
+  `instance_id` bigint(20) DEFAULT NULL COMMENT '数据库实例ID',
+  `db_name` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据库名称',
+  `table_name` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '表名称',
+  `sort_group_id` bigint(20) DEFAULT NULL COMMENT '全局排序对应的的TEMPLATE_GROUP表ID字段',
+  `form_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '模板设置的报表名称',
+  `table_left_corner_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '表格左上角名称',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_forms_template_bak_parent_id` (`parent_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=432 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表模板表';
+
+
+-- qhdata_stxz_forms.template_derived definition
+
+CREATE TABLE `template_derived` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `template_id` bigint(20) DEFAULT NULL COMMENT '模板ID',
+  `formula` longtext COLLATE utf8mb4_unicode_ci COMMENT '计算公式',
+  `name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '派生指标名',
+  `format_type` tinyint(4) DEFAULT NULL COMMENT '指标格式',
+  `form_extra` longtext COLLATE utf8mb4_unicode_ci COMMENT '指标格式配置，JSON格式',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源派生指标ID，当派生指标被运用至模板表格中才有值',
+  `is_show_thousand` tinyint(4) DEFAULT NULL COMMENT '是否显示千分位',
+  `period_config` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据期配置（统计局需求）',
+  `copy_from_template` bigint(20) DEFAULT NULL COMMENT '模板复制来源',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `unit` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '显示单位',
+  `sort` tinyint(4) DEFAULT '0' COMMENT '是否开启排序 0否 1是',
+  `empty_string_convert` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '指标空值转换',
+  `field_desc` varchar(600) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '说明设置',
+  `forewarning` longtext COLLATE utf8mb4_unicode_ci COMMENT '预警算法',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1238 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='派生指标临时保存信息';
+
+
+-- qhdata_stxz_forms.template_derived_param definition
+
+CREATE TABLE `template_derived_param` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `name` varchar(45) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '名称',
+  `column_id` bigint(20) NOT NULL COMMENT '字段ID',
+  `aggregate_type` tinyint(4) DEFAULT NULL COMMENT '聚合方式',
+  `data_type` tinyint(4) DEFAULT NULL COMMENT '取数方式，1：原始值、2：特征值',
+  `data_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '取数方式配置',
+  `derived_id` bigint(20) DEFAULT NULL COMMENT '派生ID',
+  `column_name` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段名称',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10235 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='派生参数';
+
+
+-- qhdata_stxz_forms.template_group definition
+
+CREATE TABLE `template_group` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `template_id` bigint(20) NOT NULL COMMENT '模板ID',
+  `column_name` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段名，派生指标时为空',
+  `column_id` bigint(20) DEFAULT NULL COMMENT '字段ID，派生指标时为0',
+  `dimension_type` tinyint(4) NOT NULL COMMENT '维度类型   1列维度 2 行维度',
+  `value_type` tinyint(4) DEFAULT NULL COMMENT '分组值类型，NODE_TYPE为分组时使用：时间，文本，数字（指标转分组）',
+  `group_display_extra` longtext COLLATE utf8mb4_unicode_ci COMMENT '分组显示方式额外配置',
+  `group_name` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '分组名称',
+  `total_column_position` tinyint(4) DEFAULT '0' COMMENT '合计列：0无 ，1左侧，2右侧， 3上方， 4下方',
+  `sort_type` tinyint(4) DEFAULT '0' COMMENT '排序方式：0无，1升序，2降序，3自定义',
+  `sort_values` longtext COLLATE utf8mb4_unicode_ci COMMENT '自定义排序时，将排序字段值按顺序逗号分隔保存',
+  `node_type` tinyint(4) DEFAULT NULL COMMENT '节点类型： 1指标，2分组；3派生指标',
+  `parent_id` bigint(20) DEFAULT NULL COMMENT '父级ID，顶级为0',
+  `index_id` bigint(20) DEFAULT NULL COMMENT '指标ID，NODE_TYPE为指标时使用',
+  `priority` int(11) NOT NULL DEFAULT '0' COMMENT '优先级，控制左右顺序，从小到大，0为最大优先级',
+  `user_id` bigint(20) DEFAULT NULL COMMENT '用户ID',
+  `group_display_type` tinyint(4) DEFAULT NULL COMMENT '分组显示方式类型，1默认，2：码表映射，3映射文本，4区间映射文本',
+  `show_group_name` tinyint(4) DEFAULT NULL COMMENT '是否显示分组名称',
+  `total_column_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '合计列名称，当合计列（TOTAL_COLUMN_POSITION）不为0时使用',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  `total_column_uni_key` varchar(128) DEFAULT NULL,
+  `total_column_aggregation` tinyint(4) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `node_hash` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '节点哈希',
+  `is_drill_down_group` tinyint(4) DEFAULT '0' COMMENT '是否是下钻分组',
+  `index_label` tinyint(4) DEFAULT '0' COMMENT '指标标签 0: 当期值 1：累计值  默认当期值',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_forms_template_group_index_id` (`index_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=13641 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='分组表，保存分组信息与树形结构';
+
+
+-- qhdata_stxz_forms.template_group2 definition
+
+CREATE TABLE `template_group2` (
+  `id` bigint(20) NOT NULL,
+  `template_id` bigint(20) NOT NULL,
+  `column_name` varchar(50) DEFAULT NULL,
+  `column_id` bigint(20) DEFAULT NULL,
+  `dimension_type` tinyint(4) NOT NULL,
+  `value_type` tinyint(4) DEFAULT NULL,
+  `group_display_extra` text,
+  `group_name` varchar(50) DEFAULT NULL,
+  `sort_type` tinyint(4) DEFAULT '0',
+  `sort_values` text,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `node_type` tinyint(4) DEFAULT NULL,
+  `parent_id` bigint(20) DEFAULT NULL,
+  `index_id` bigint(20) DEFAULT NULL,
+  `priority` int(11) NOT NULL DEFAULT '0',
+  `user_id` bigint(20) DEFAULT NULL,
+  `group_display_type` tinyint(4) DEFAULT NULL,
+  `show_group_name` tinyint(4) DEFAULT NULL,
+  `copy_from` bigint(20) DEFAULT NULL,
+  `total_column_extra` text COMMENT '合计配置',
+  `total_column_from` bigint(20) DEFAULT NULL COMMENT '合计来源分组id',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `CONS134228243` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+-- qhdata_stxz_forms.template_index definition
+
+CREATE TABLE `template_index` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '指标名',
+  `obj_name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '字段名或派生指标名，INDEX_TYPE为指标时，存放字段名，否则存放派生名',
+  `obj_id` bigint(20) NOT NULL COMMENT '字段ID或派生指标ID，INDEX_TYPE为指标时，存放字段ID，否则存放派生表ID',
+  `quick_cal_type` tinyint(4) DEFAULT NULL COMMENT '快速计算：枚举值补充',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `aggregate_type` tinyint(4) DEFAULT NULL COMMENT '聚合方式:枚举',
+  `format_type` tinyint(4) NOT NULL DEFAULT '1' COMMENT '指标格式，1：默认，2：数字、3：百分比',
+  `is_show_thousand` tinyint(4) DEFAULT '0' COMMENT '是否显示千分位',
+  `index_type` tinyint(4) DEFAULT NULL COMMENT '指标类型：1指标，3派生指标；',
+  `total_column_position` tinyint(4) NOT NULL DEFAULT '0' COMMENT '合计列：0无 1左侧，2右侧',
+  `unit_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '单位名称',
+  `template_id` bigint(20) NOT NULL COMMENT '模板ID',
+  `form_extra` longtext COLLATE utf8mb4_unicode_ci COMMENT '指标格式配置，JSON格式',
+  `quick_cal_extra` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '快速计算配置，JSON格式',
+  `period_config` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据期配置（统计局需求）',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `unit` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '显示单位',
+  `sort` tinyint(4) DEFAULT '0' COMMENT '是否开启排序 0否 1是',
+  `empty_string_convert` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '指标空值转换',
+  `field_desc` varchar(600) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '说明设置',
+  `forewarning` longtext COLLATE utf8mb4_unicode_ci COMMENT '预警算法',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_forms_template_index_template_id` (`template_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=6012 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='模板指标表';
+
+
+-- qhdata_stxz_forms.template_result_column definition
+
+CREATE TABLE `template_result_column` (
+  `id` bigint(20) NOT NULL COMMENT '主键ID',
+  `template_id` bigint(20) DEFAULT NULL COMMENT '模板ID',
+  `index_id` bigint(20) DEFAULT NULL COMMENT '指标ID',
+  `group_id` bigint(20) DEFAULT NULL COMMENT '分组ID',
+  `column_id` bigint(20) DEFAULT NULL COMMENT '字段ID',
+  `column_name` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段名',
+  `show_name` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '显示名',
+  `form_id` bigint(20) DEFAULT NULL COMMENT '报表ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- qhdata_stxz_forms.template_share definition
+
+CREATE TABLE `template_share` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `template_id` bigint(20) NOT NULL COMMENT '模板ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `parent_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '父亲ID',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- qhdata_stxz_graph.drill_down_group definition
+use qhdata_stxz_graph;
+
+CREATE TABLE `drill_down_group` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '自增ID',
+  `collection_id` bigint(20) DEFAULT NULL COMMENT 'GRAPH_COLLECTION表里面的ID',
+  `name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '下钻分组名称',
+  `level_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '下钻分组的层级配置',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_graph_drill_down_group_collection_id` (`collection_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=808 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='下钻分组表';
+
+
+-- qhdata_stxz_graph.filter_conditions definition
+
+CREATE TABLE `filter_conditions` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `obj_id` bigint(20) NOT NULL COMMENT '类型ID',
+  `template_id` bigint(20) NOT NULL COMMENT '模板ID',
+  `concat_type` tinyint(4) NOT NULL DEFAULT '1' COMMENT '连接符，1：AND、2：OR',
+  `operation` varchar(15) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '运算符号',
+  `range_end` varchar(1) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '右结束符号：)',
+  `field` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段英文名',
+  `filter_type` tinyint(4) DEFAULT '0' COMMENT '过滤类型',
+  `range_begin` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '左符号',
+  `compare_value` longtext COLLATE utf8mb4_unicode_ci COMMENT '对比值',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `obj_type` tinyint(4) NOT NULL COMMENT '类型，1：报表（将会用于整个报表）、2：派生参数、3：普通指标',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `config_json` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '筛选器配置JSON',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  `field_id` bigint(20) DEFAULT '0' COMMENT '字段ID',
+  PRIMARY KEY (`id`),
+  KEY `condition_template` (`template_id`,`obj_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=7759 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表筛选器';
+
+
+-- qhdata_stxz_graph.graph definition
+
+CREATE TABLE `graph` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `parent_id` bigint(20) NOT NULL COMMENT 'QHDATA_STXZ_GRAPH. GRAPH.PARENT_ID',
+  `status` tinyint(4) DEFAULT '0' COMMENT '0 待刷新 1 刷新中  2 刷新成功  3刷新失败  4 编辑状态',
+  `template_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '模板配置',
+  `graph_data` longtext COLLATE utf8mb4_unicode_ci COMMENT '报表数据',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `graph_type` tinyint(4) DEFAULT NULL COMMENT '图表类型：\n1: 表格\n2：折线图\n3：柱形图、条形图\n4：组合图\n5：饼图\n6：散点图、气泡图\n7：雷达图',
+  `edit_data` longtext COLLATE utf8mb4_unicode_ci COMMENT '编辑后数据',
+  `refresh_type` tinyint(4) DEFAULT '0' COMMENT '刷新方式：0不刷新 1刷新',
+  `refresh_day` int(11) DEFAULT '1' COMMENT '每多少天刷新',
+  `last_fresh_time` timestamp NULL DEFAULT NULL COMMENT '数据最新更新时间',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `template_id` bigint(20) DEFAULT '0' COMMENT '模板ID',
+  `version` int(11) DEFAULT '1' COMMENT '版本号',
+  `priority` bigint(20) NOT NULL DEFAULT '0',
+  `manager_id` bigint(20) NOT NULL DEFAULT '0',
+  `message` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '业务日志消息',
+  `detail_type` char(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '细分类型：\n表格（多维表：1.1，明细表：1.2）\n折线图（面积图：2.1，堆积面积图2.2，百分比堆积面积图：2.3）\n柱形图、条形图（平行：3.1，堆叠：3.2，堆叠百分比：3.3，双向条形图：3.4，唤醒柱状图：3.5）\n组合图（4.1）\n饼图（5.1）\n散点图、气泡图（6.1）\n雷达图（7.1）',
+  `style_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '图表样式配置',
+  `function_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '功能配置',
+  `collection_id` bigint(20) DEFAULT NULL COMMENT 'GRAPH_COLLECTION表里面的ID',
+  `drill_down_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '下钻分组配置',
+  `force_refresh` tinyint(4) DEFAULT '0' COMMENT '是否强制刷新数据 1：是  0：否',
+  `detail_id` bigint(20) DEFAULT NULL COMMENT '主题报告替换数据源进度表的ID',
+  `replace_data_source_copy` tinyint(4) DEFAULT '0' COMMENT '是否是主题报告替换数据源复制得到 1：是  0：否',
+  PRIMARY KEY (`id`),
+  KEY `graph_user_id` (`user_id`,`status`)
+) ENGINE=InnoDB AUTO_INCREMENT=10788 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='图表';
+
+
+-- qhdata_stxz_graph.graph_collection definition
+
+CREATE TABLE `graph_collection` (
+  `name` varchar(45) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件夹名称',
+  `parent_id` bigint(20) NOT NULL COMMENT '父级ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `priority` bigint(20) NOT NULL DEFAULT '0' COMMENT '排序值，从大到小排序',
+  `manager_id` bigint(20) NOT NULL COMMENT '管理人ID',
+  `type` tinyint(4) DEFAULT NULL COMMENT '类型 类型（1：文件夹，2：模板）',
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `table_ids` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '模板表ID 多个逗号分隔',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `instance_id` bigint(20) DEFAULT NULL COMMENT '数据库实例ID',
+  `db_name` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据库名称',
+  `table_name` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '表名称',
+  `sort_group_id` bigint(20) DEFAULT NULL COMMENT '全局排序对应的的GRAPH_COLLECTION_GROUP表ID字段',
+  `graph_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '模板设置的图表名称',
+  `table_left_corner_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '表格左上角名称',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  `replace_data_source_copy` tinyint(4) DEFAULT '0' COMMENT '是否是主题报告替换数据源复制得到 1：是  0：否',
+  `temporary_data` tinyint(4) DEFAULT '0' COMMENT '临时数据，1：临时数据 0：非临时数据；默认非临时数据',
+  PRIMARY KEY (`id`),
+  KEY `graph_collection_parent_id` (`parent_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=5529 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表模板表';
+
+
+-- qhdata_stxz_graph.graph_dynamic definition
+
+CREATE TABLE `graph_dynamic` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '状态：0 待刷新 1 刷新中  2 刷新成功  3刷新失败',
+  `graph_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '图表ID',
+  `graph_condition_hash` varchar(256) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '图表和条件的HASH值',
+  `dynamic_condition` varchar(2048) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '过滤条件',
+  `graph_data` longtext COLLATE utf8mb4_unicode_ci COMMENT '图表数据',
+  `expired_time` timestamp NULL DEFAULT NULL COMMENT '过期时间',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '添加时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `message` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '业务日志消息',
+  `drill_down_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '下钻分组配置',
+  `force_refresh` tinyint(4) DEFAULT '0' COMMENT '是否强制刷新数据 1：是  0：否',
+  PRIMARY KEY (`id`),
+  KEY `idx_graph_dynamic_graph_id` (`graph_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=30484 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态报表';
+
+
+-- qhdata_stxz_graph.graph_share definition
+
+CREATE TABLE `graph_share` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `graph_id` bigint(20) NOT NULL COMMENT '报表ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `parent_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '父亲ID',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- qhdata_stxz_graph.occur_period_convert definition
+
+CREATE TABLE `occur_period_convert` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '自增ID',
+  `collection_id` bigint(20) NOT NULL COMMENT 'GRAPH_COLLECTION表的ID',
+  `type` tinyint(4) NOT NULL COMMENT '转换的类型（1：数据期转分组，2：分组转数据期）',
+  `column_id` bigint(20) NOT NULL COMMENT '字段ID',
+  `column_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '字段名称',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_graph_occur_period_convert_collection_id` (`collection_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=238 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='分组和数据期相互转换表';
+
+
+-- qhdata_stxz_graph.template definition
+
+CREATE TABLE `template` (
+  `name` varchar(45) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件夹名称',
+  `parent_id` bigint(20) NOT NULL COMMENT '父级ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `priority` bigint(20) NOT NULL DEFAULT '0' COMMENT '排序值，从大到小排序',
+  `manager_id` bigint(20) NOT NULL COMMENT '管理人ID',
+  `type` tinyint(4) DEFAULT NULL COMMENT '类型 类型（1：文件夹，2：模板）',
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `table_ids` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '模板表ID 多个逗号分隔',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `instance_id` bigint(20) DEFAULT NULL COMMENT '数据库实例ID',
+  `db_name` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据库名称',
+  `table_name` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '表名称',
+  `sort_group_id` bigint(20) DEFAULT NULL COMMENT '全局排序对应的的TEMPLATE_GROUP表ID字段',
+  `graph_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '模板设置的图表名称',
+  `table_left_corner_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '表格左上角名称',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  `collection_id` char(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'GRAPH_COLLECTION表里面的ID',
+  `field_union_config` char(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段联合配置',
+  `graph_type` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '图表类型',
+  `graph_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '图表配置',
+  `auto_refresh` tinyint(4) DEFAULT NULL COMMENT '自动刷新配置',
+  `replace_data_source_copy` tinyint(4) DEFAULT '0' COMMENT '是否是主题报告替换数据源复制得到 1：是  0：否',
+  `child_tag_name` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '子集标签名称',
+  PRIMARY KEY (`id`),
+  KEY `graph_parent_id` (`parent_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10819 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表模板表';
+
+
+-- qhdata_stxz_graph.template_derived definition
+
+CREATE TABLE `template_derived` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `template_id` bigint(20) DEFAULT NULL COMMENT '模板ID',
+  `formula` longtext COLLATE utf8mb4_unicode_ci COMMENT '计算公式',
+  `name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '派生指标名',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `format_type` tinyint(4) DEFAULT NULL COMMENT '指标格式',
+  `form_extra` longtext COLLATE utf8mb4_unicode_ci COMMENT '指标格式配置，JSON格式',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源派生指标ID，当派生指标被运用至模板表格中才有值',
+  `is_show_thousand` tinyint(4) DEFAULT NULL COMMENT '是否显示千分位',
+  `period_config` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据期配置（统计局需求）',
+  `copy_from_template` bigint(20) DEFAULT NULL COMMENT '模板复制来源',
+  `collection_id` bigint(20) DEFAULT NULL COMMENT 'GRAPH_COLLECTION表里面的ID',
+  `is_show_unit` tinyint(4) DEFAULT '0' COMMENT '是否显示单位：0，不显示，1显示；',
+  `unit_position` tinyint(4) DEFAULT '1' COMMENT '单位显示位置： 1 指标数值后方   2  指标名称后方',
+  `unit_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '单位名称',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2206 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='派生指标临时保存信息';
+
+
+-- qhdata_stxz_graph.template_derived_param definition
+
+CREATE TABLE `template_derived_param` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `name` varchar(45) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '名称',
+  `column_id` bigint(20) NOT NULL COMMENT '字段ID',
+  `aggregate_type` tinyint(4) DEFAULT NULL COMMENT '聚合方式',
+  `data_type` tinyint(4) DEFAULT NULL COMMENT '取数方式，1：原始值、2：特征值',
+  `data_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '取数方式配置',
+  `derived_id` bigint(20) DEFAULT NULL COMMENT '派生ID',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `column_name` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段名称',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=4540 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='派生参数';
+
+
+-- qhdata_stxz_graph.template_group definition
+
+CREATE TABLE `template_group` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `template_id` bigint(20) NOT NULL COMMENT '模板ID',
+  `column_name` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段名，派生指标时为空',
+  `column_id` bigint(20) DEFAULT NULL COMMENT '字段ID，派生指标时为0',
+  `dimension_type` tinyint(4) NOT NULL COMMENT '1 "主栏"\n2 "宾栏"\n3 "字段"\n4 "Y轴(指标)\n5 "X轴(分组)\n6 "颜色图例(分组)\n7 "X轴左侧"\n8 "X轴右侧"\n9 "Y轴(分组)\n10 "主Y轴(指标)\n11 "副Y轴(指标)\n12 "指标"\n13 "分组"\n14 "X轴指标"\n15 "类别分组"\n16 "颜色指标或分组"\n17 "点大小(指标)\n18 "顶点(分组)\n19 "颜色分组"',
+  `value_type` tinyint(4) DEFAULT NULL COMMENT '分组值类型，NODE_TYPE为分组时使用：时间，文本，数字（指标转分组）',
+  `group_display_extra` longtext COLLATE utf8mb4_unicode_ci COMMENT '分组显示方式额外配置',
+  `group_name` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '分组名称',
+  `total_column_position` tinyint(4) DEFAULT '0' COMMENT '合计列：0无 ，1左侧，2右侧， 3上方， 4下方',
+  `sort_type` tinyint(4) DEFAULT '0' COMMENT '排序方式：0无，1升序，2降序，3自定义',
+  `sort_values` longtext COLLATE utf8mb4_unicode_ci COMMENT '自定义排序时，将排序字段值按顺序逗号分隔保存',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `node_type` tinyint(4) DEFAULT NULL COMMENT '节点类型： 1指标，2分组；3派生指标',
+  `parent_id` bigint(20) DEFAULT NULL COMMENT '父级ID，顶级为0',
+  `index_id` bigint(20) DEFAULT NULL COMMENT '指标ID，NODE_TYPE为指标时使用',
+  `priority` int(11) NOT NULL DEFAULT '0' COMMENT '优先级，控制左右顺序，从小到大，0为最大优先级',
+  `user_id` bigint(20) DEFAULT NULL COMMENT '用户ID',
+  `group_display_type` tinyint(4) DEFAULT NULL COMMENT '分组显示方式类型，1默认，2：码表映射，3映射文本，4区间映射文本',
+  `show_group_name` tinyint(4) DEFAULT NULL COMMENT '是否显示分组名称',
+  `total_column_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '合计列名称，当合计列（TOTAL_COLUMN_POSITION）不为0时使用',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  `is_drill_down_group` tinyint(4) DEFAULT '0' COMMENT '是否是下钻分组（0：否，1：是）',
+  `index_label` tinyint(4) DEFAULT '0' COMMENT '指标标签 0: 当期值 1：累计值  默认当期值',
+  `child_tags` longtext COLLATE utf8mb4_unicode_ci COMMENT '子集标签',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_graph_template_group_index_id` (`index_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=40224 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='分组表，保存分组信息与树形结构';
+
+
+-- qhdata_stxz_graph.template_group_copy definition
+
+CREATE TABLE `template_group_copy` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `template_id` bigint(20) NOT NULL,
+  `column_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `column_id` bigint(20) DEFAULT NULL,
+  `dimension_type` tinyint(4) NOT NULL,
+  `value_type` tinyint(4) DEFAULT NULL,
+  `group_display_extra` longtext COLLATE utf8mb4_unicode_ci,
+  `group_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `total_column_position` tinyint(4) DEFAULT '0',
+  `sort_type` tinyint(4) DEFAULT '0',
+  `sort_values` longtext COLLATE utf8mb4_unicode_ci,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `node_type` tinyint(4) DEFAULT NULL,
+  `parent_id` bigint(20) DEFAULT NULL,
+  `index_id` bigint(20) DEFAULT NULL,
+  `priority` int(11) NOT NULL DEFAULT '0',
+  `user_id` bigint(20) DEFAULT NULL,
+  `group_display_type` tinyint(4) DEFAULT NULL,
+  `show_group_name` tinyint(4) DEFAULT NULL,
+  `total_column_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `copy_from` bigint(20) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- qhdata_stxz_graph.template_index definition
+
+CREATE TABLE `template_index` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '指标名',
+  `obj_name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '字段名或派生指标名，INDEX_TYPE为指标时，存放字段名，否则存放派生名',
+  `obj_id` bigint(20) NOT NULL COMMENT '字段ID或派生指标ID，INDEX_TYPE为指标时，存放字段ID，否则存放派生表ID',
+  `quick_cal_type` tinyint(4) DEFAULT NULL COMMENT '快速计算：枚举值补充',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `aggregate_type` tinyint(4) DEFAULT NULL COMMENT '聚合方式:枚举',
+  `format_type` tinyint(4) NOT NULL DEFAULT '1' COMMENT '指标格式，1：默认，2：数字、3：百分比',
+  `is_show_thousand` tinyint(4) DEFAULT '0' COMMENT '是否显示千分位',
+  `index_type` tinyint(4) DEFAULT NULL COMMENT '指标类型：1指标，3派生指标；',
+  `total_column_position` tinyint(4) NOT NULL DEFAULT '0' COMMENT '合计列：0无 1左侧，2右侧',
+  `unit_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '单位名称',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `template_id` bigint(20) NOT NULL COMMENT '模板ID',
+  `form_extra` longtext COLLATE utf8mb4_unicode_ci COMMENT '指标格式配置，JSON格式',
+  `quick_cal_extra` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '快速计算配置，JSON格式',
+  `period_config` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据期配置（统计局需求）',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  `is_show_unit` tinyint(4) DEFAULT '0' COMMENT '是否显示单位：0，不显示，1显示；',
+  `unit_position` tinyint(4) DEFAULT '1' COMMENT '单位显示位置： 1 指标数值后方   2  指标名称后方',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=21789 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='模板指标表';
+
+
+-- qhdata_stxz_graph.template_share definition
+
+CREATE TABLE `template_share` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `template_id` bigint(20) NOT NULL COMMENT '模板ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `parent_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '父亲ID',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- qhdata_stxz_index.TABLE_1 definition
+use qhdata_stxz_index;
+
+CREATE TABLE `TABLE_1` (
+  `COLUMN_1` char(10) NOT NULL,
+  `COLUMN_2` varchar(30) DEFAULT NULL,
+  `COLUMN_3` varchar(50) DEFAULT NULL,
+  `COLUMN_4` varchar(127) DEFAULT NULL,
+  PRIMARY KEY (`COLUMN_1`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+-- qhdata_stxz_index.index_conditions definition
+
+CREATE TABLE `index_conditions` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `index_id` bigint(20) DEFAULT NULL COMMENT '指标ID',
+  `concat_type` tinyint(4) NOT NULL DEFAULT '1' COMMENT '连接符，1：AND、2：OR',
+  `operation` varchar(15) COLLATE utf8mb4_unicode_ci DEFAULT '0' COMMENT '运算符号',
+  `range_end` varchar(1) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '右结束符号：)',
+  `field` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段英文名',
+  `filter_type` tinyint(4) DEFAULT '0' COMMENT '过滤类型',
+  `range_begin` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '左符号',
+  `compare_value` longtext COLLATE utf8mb4_unicode_ci COMMENT '对比值',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `field_data_type` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段类型',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_index_index_conditions_index_id` (`index_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=9757 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标筛选器';
+
+
+-- qhdata_stxz_index.index_custom definition
+
+CREATE TABLE `index_custom` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `direct_id` bigint(20) NOT NULL COMMENT '节点ID',
+  `foreign_id` bigint(20) NOT NULL COMMENT '外部模块ID',
+  `type` tinyint(4) DEFAULT '1' COMMENT '类型：1，敏捷分析',
+  `index_id` bigint(20) DEFAULT NULL COMMENT '指标ID',
+  `info` longtext COLLATE utf8mb4_unicode_ci COMMENT '新配置详情',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  `custom_hash` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '唯一标识',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_index_index_custom_direct_id_foreign_id` (`direct_id`,`foreign_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=47780 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标外部模块配置';
+
+
+-- qhdata_stxz_index.index_derive_relate definition
+
+CREATE TABLE `index_derive_relate` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `index_id` int(11) NOT NULL COMMENT '指标ID',
+  `child_id` int(11) NOT NULL COMMENT '参数指标ID',
+  `status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '状态：0，有效，1无效',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_index_index_derive_relate_index_id` (`index_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=27001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='派生指标关联表';
+
+
+-- qhdata_stxz_index.index_dynamic definition
+
+CREATE TABLE `index_dynamic` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态：0 待刷新 1 刷新中 2 刷新成功 3 刷新失败',
+  `params` longtext COLLATE utf8mb4_unicode_ci COMMENT '参数',
+  `index_data` longtext COLLATE utf8mb4_unicode_ci COMMENT '报表数据',
+  `expired_time` timestamp NULL DEFAULT NULL COMMENT '过期时间',
+  `created_at` timestamp NOT NULL DEFAULT  CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `message` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '业务日志消息',
+  `version` int(11) DEFAULT NULL,
+  `param_hash` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '参数Hash',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `param_hash` (`param_hash`)
+) ENGINE=InnoDB AUTO_INCREMENT=523 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态报表';
+
+
+-- qhdata_stxz_index.index_field definition
+
+CREATE TABLE `index_field` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `index_name` varchar(1000) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '指标名称',
+  `index_system_id` int(11) NOT NULL COMMENT '指标创建时指标库ID',
+  `index_type` tinyint(4) NOT NULL DEFAULT '1' COMMENT '指标类型:1,明细指标;2，宏观指标；3,派生指标',
+  `instance_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '数据源ID',
+  `table_show_name` varchar(1000) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '表中文名',
+  `table_name` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '表英文名',
+  `column_show_name` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段显示名',
+  `column_name` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段名',
+  `column_type` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段类型',
+  `fetching_method` tinyint(4) DEFAULT NULL COMMENT '取数方式',
+  `status_method` tinyint(4) DEFAULT NULL COMMENT '数据情况',
+  `display_method` tinyint(4) DEFAULT NULL COMMENT '显示方式',
+  `aggregation_method` tinyint(4) DEFAULT NULL COMMENT '聚合方式',
+  `display_format` tinyint(4) DEFAULT NULL COMMENT '展示格式',
+  `unit` tinyint(4) DEFAULT NULL COMMENT '换算单位 0 默认；1，千；2，万；3，十万;4，百万;5，千万；7，十亿；8，百亿；9，千亿；',
+  `decimal_places` int(11) DEFAULT NULL COMMENT '小数位',
+  `is_show_thousand` tinyint(4) DEFAULT NULL COMMENT '是否展示千分位',
+  `feb_show` tinyint(4) DEFAULT NULL COMMENT '2月显示方式',
+  `index_description` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '指标说明',
+  `is_deleted` tinyint(4) DEFAULT '0' COMMENT '是否被删除：0：正常；1：已删除',
+  `user_id` bigint(20) DEFAULT NULL COMMENT '用户ID',
+  `derived_cal_formula` longtext COLLATE utf8mb4_unicode_ci COMMENT '派生指标计算公式',
+  `derivedextra` longtext COLLATE utf8mb4_unicode_ci COMMENT '派生指标参数项',
+  `derived_level` tinyint(4) DEFAULT '0' COMMENT '派生指标层级',
+  `filter_conditions` longtext COLLATE utf8mb4_unicode_ci COMMENT '筛选器',
+  `index_version` int(11) DEFAULT NULL COMMENT '指标版本',
+  `is_show_data` tinyint(4) DEFAULT '0' COMMENT '是否对他人展示数据',
+  `show_columns` longtext COLLATE utf8mb4_unicode_ci COMMENT '隐藏字段',
+  `cal` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '时间特征',
+  `dur` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '值特征',
+  `table_id` bigint(20) DEFAULT NULL COMMENT '来源表ID',
+  `is_same_period` tinyint(4) DEFAULT NULL COMMENT '是否同期数据 默认0 否；1，是；',
+  `show_data_num` int(11) DEFAULT '10' COMMENT '展示数据数量',
+  `is_derived_param` tinyint(4) DEFAULT '0' COMMENT '是否派生参数指标,默认0 否，1是',
+  `derived_foreign` tinyint(4) DEFAULT '0' COMMENT '派生指标是否包含其他指标库指标参数   0  不包含  1包含',
+  `column_id` bigint(20) DEFAULT '0' COMMENT '字段ID',
+  `data_level` tinyint(4) DEFAULT '3' COMMENT '表数据期维度（明细指标）：1，年;2,季度；3，月度；4，日;',
+  `db_name` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据库名',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `show_unit` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '显示单位',
+  `related_period` int(11) NOT NULL DEFAULT '0' COMMENT '周期数',
+  `is_related_period` tinyint(4) NOT NULL DEFAULT '0' COMMENT '是否相对数据期：0，否;1，是;',
+  `is_abs_value` tinyint(4) DEFAULT '0' COMMENT '是否绝对值 0否 1是',
+  `fast_property_type` tinyint(4) DEFAULT '0' COMMENT '快速配置计算',
+  `custom_area` varchar(300) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '自定义地区',
+  `is_custom_area` tinyint(4) DEFAULT '0' COMMENT '是否自定义区域：0默认，1自定义',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_index_index_field_index_system_id_user_id` (`index_system_id`,`user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=50223 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标信息';
+
+
+-- qhdata_stxz_index.index_property definition
+
+CREATE TABLE `index_property` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `field` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段英文',
+  `type` tinyint(4) DEFAULT NULL COMMENT '类型：1原始值；2同期增速；3当前增速；4比值',
+  `expression` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '公式信息，预留',
+  `field_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段中文名',
+  `display_format` tinyint(4) DEFAULT NULL COMMENT '展示格式：0默认，1数字，2百分比',
+  `unit` tinyint(4) DEFAULT NULL COMMENT '换算单位 0 默认；1，千；2，万；3，十万;4，百万;5，千万；7，十亿；8，百亿；9，千亿；',
+  `decimal_places` tinyint(4) DEFAULT NULL COMMENT '小数点位数',
+  `is_show_thousand` tinyint(4) DEFAULT NULL COMMENT '显示千分位',
+  `index_id` bigint(20) DEFAULT NULL COMMENT '指标ID',
+  `is_selected` tinyint(4) DEFAULT NULL COMMENT '是否已选择，0未选择，1已选择',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `show_unit` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '显示单位',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_index_index_property_index_id` (`index_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=20552 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标特征值';
+
+
+-- qhdata_stxz_index.index_system definition
+
+CREATE TABLE `index_system` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `system_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '指标库名',
+  `user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '用户ID',
+  `manager_id` bigint(20) DEFAULT '0' COMMENT '管理员ID 同USER_ID',
+  `index_amount` int(11) NOT NULL DEFAULT '0' COMMENT '指标数量',
+  `version_id` int(11) DEFAULT '1' COMMENT '版本号，预留',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `source_type` tinyint(4) NOT NULL DEFAULT '0' COMMENT '来源模块: 0, 默认;1,敏捷分析；',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_index_index_system_system_name` (`system_name`)
+) ENGINE=InnoDB AUTO_INCREMENT=6562 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标库表';
+
+
+-- qhdata_stxz_index.index_system_direct definition
+
+CREATE TABLE `index_system_direct` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `index_system_id` bigint(20) DEFAULT NULL COMMENT '指标库ID',
+  `parent_id` bigint(20) DEFAULT '0' COMMENT '父ID,默认为0',
+  `index_id` bigint(20) DEFAULT '0' COMMENT '节点指标ID',
+  `sort_order` int(11) DEFAULT '0' COMMENT '排序',
+  `user_id` bigint(20) NOT NULL COMMENT '创建人ID',
+  `index_type` tinyint(4) DEFAULT NULL COMMENT '目录为0   指标为指标TYPE 1明细2宏观3派生',
+  `type` tinyint(4) DEFAULT NULL COMMENT '类型 1 指标  2目录',
+  `level` tinyint(4) DEFAULT NULL COMMENT '层级，预留',
+  `title` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '目录名',
+  `is_deleted` tinyint(4) DEFAULT NULL COMMENT '是否删除：0,未删除;1,已删除；',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_index_system_direct_idx_qhdata_stxz_index_index_syste_952b63` (`index_system_id`,`user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=34893 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标库树结构表';
+
+
+-- qhdata_stxz_index.index_system_permission definition
+
+CREATE TABLE `index_system_permission` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `index_system_id` bigint(20) NOT NULL COMMENT '指标库ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `permission` int(11) DEFAULT NULL COMMENT '权限：预留字段',
+  `is_deleted` tinyint(4) DEFAULT NULL COMMENT '是否删除：0,未删除；1，已删除',
+  `version_view` tinyint(4) DEFAULT '0' COMMENT '更新记录是否查看过：0，无更新； 1，更新未查看，2，更新已查看',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_index_system_permission_idx_qhdata_stxz_index_index_s_b7f941` (`index_system_id`,`user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=397 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标库共享配置表';
+
+
+-- qhdata_stxz_index.index_system_version_record definition
+
+CREATE TABLE `index_system_version_record` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `index_system_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '指标库ID',
+  `user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '用户ID',
+  `content` longtext COLLATE utf8mb4_unicode_ci COMMENT '版本内容',
+  `user_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '用户名：预留',
+  `last_content` longtext COLLATE utf8mb4_unicode_ci COMMENT '上一版本内容',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_index_system_version_record_idx_qhdata_stxz_index_ind_85ef89` (`index_system_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=4810 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标库版本信息表';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- qhdata_stxz_infrastructure.infrastructure_collection definition
+use qhdata_stxz_infrastructure;
+
+CREATE TABLE `infrastructure_collection` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `module` tinyint(4) NOT NULL DEFAULT '0' COMMENT '所属模块，内容场景冗余数据',
+  `type` tinyint(4) NOT NULL DEFAULT '0' COMMENT '类型，内容类型冗余数据',
+  `depth` tinyint(4) NOT NULL DEFAULT '0' COMMENT '深度',
+  `user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '用户ID',
+  `user_real_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '用户真实姓名，冗余数据',
+  `push_content_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '推送内容ID',
+  `content_group_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '内容组ID；冗余数据',
+  `content_ids` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '内容ID数组文本，以英文逗号,分割；冗余数据',
+  `label_ids` varchar(512) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '标签ID数组文本，以英文逗号,分割；冗余数据',
+  `relation_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '关联ID，如报告ID',
+  `parent_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '父亲ID',
+  `name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '名称',
+  `cover` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `chain` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT 'ID链，从深度0统计到最大深度，每个ID以英文,逗号分割',
+  `source` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '来源',
+  `extra` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '附加信息',
+  `priority` int(11) NOT NULL DEFAULT '0' COMMENT '优先级排序',
+  `from_user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '创建人的用户ID，冗余数据',
+  `from_user_real_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '创建人的用户真实姓名，冗余数据',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_infrastructure_collection_user_id` (`user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2775 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='收藏表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_collection_label definition
+
+CREATE TABLE `infrastructure_collection_label` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '用户ID',
+  `label_name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '标签名称',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_infrastructure_collection_label_user_id_label_name` (`user_id`,`label_name`)
+) ENGINE=InnoDB AUTO_INCREMENT=88 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='内容标签表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_collection_label_relation definition
+
+CREATE TABLE `infrastructure_collection_label_relation` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `collection_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '收藏ID',
+  `label_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '标签ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_infrastructure_collection_label_relation_collection_id` (`collection_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=381 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='内容标签表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_content definition
+
+CREATE TABLE `infrastructure_content` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `module` tinyint(4) NOT NULL DEFAULT '0' COMMENT '所属模块',
+  `type` tinyint(4) NOT NULL DEFAULT '0' COMMENT '类型，文件夹为0',
+  `resource_type` tinyint(4) NOT NULL DEFAULT '0' COMMENT '资源类型，区分推送内容，收藏内容',
+  `is_dynamic_data` tinyint(4) NOT NULL DEFAULT '0' COMMENT '是动态数据 0：否 1：是',
+  `usage_times` int(11) NOT NULL DEFAULT '0' COMMENT '使用次数',
+  `content_group_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '内容组ID',
+  `relation_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '关联ID，如报告ID',
+  `user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '添加内容的用户ID',
+  `content_data` longtext COLLATE utf8mb4_unicode_ci COMMENT '内容数据',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `sequence` tinyint(4) NOT NULL DEFAULT '0' COMMENT '内容顺序',
+  PRIMARY KEY (`id`),
+  KEY `idx_infrastructure_content_user_id` (`user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=8875 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='内容表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_content_creation definition
+
+CREATE TABLE `infrastructure_content_creation` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `module` tinyint(4) NOT NULL DEFAULT '0' COMMENT '所属模块',
+  `type` tinyint(4) DEFAULT NULL COMMENT '创作|头条类型',
+  `enable_status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '启用状态，0：草稿，1：启用',
+  `cover_type` tinyint(4) DEFAULT '0' COMMENT '封面类型，0：封面图 1：图表截图',
+  `audit_status` tinyint(4) DEFAULT '0' COMMENT '审核状态，0：待审核（审核中）、1：通过、2：驳回、3：被删除（管理员删除）',
+  `content_group_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '内容组ID；关联内容表',
+  `content_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '内容ID',
+  `push_content_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '推送内容ID；关联推送内容表',
+  `relation_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '关联ID，如报告ID',
+  `user_id` bigint(20) NOT NULL DEFAULT '0',
+  `label_ids` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '标签分类',
+  `way_more` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '更多方式；方式类型，0：数据头条（公开）1：用户、2：地区、3：用户标签；当 WAY 为 0（公开）时，忽略其他推送用户类型',
+  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '标题',
+  `cover` varchar(256) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '封面图||图表截图',
+  `postscript` varchar(512) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '附言',
+  `content_ids` varchar(256) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '内容IDS',
+  `pushed_at` timestamp NULL DEFAULT NULL COMMENT '推送时间',
+  `headline_version` tinyint(4) NOT NULL DEFAULT '1' COMMENT '头条版本1旧头条 2创作',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `version_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '编辑版本标识',
+  `label_type_id` bigint(20) DEFAULT NULL COMMENT '分类类别ID',
+  `version_msg` tinyint(4) DEFAULT NULL COMMENT '编辑版本动作提示枚举',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=6621 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据头条-创作表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_content_creation_extra definition
+
+CREATE TABLE `infrastructure_content_creation_extra` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `content_creation_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '内容创作ID',
+  `cover_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '封面配置-图片或图表属性',
+  `to_users` longtext COLLATE utf8mb4_unicode_ci COMMENT '接收推送的用户信息',
+  `to_users_for_restaurant` longtext COLLATE utf8mb4_unicode_ci COMMENT '餐厅用户信息',
+  `to_user_areas` longtext COLLATE utf8mb4_unicode_ci COMMENT '餐厅用户地区CODE数组',
+  `to_user_label_ids` longtext COLLATE utf8mb4_unicode_ci COMMENT '餐厅用户标签ID数组',
+  `content_of_areas` longtext COLLATE utf8mb4_unicode_ci COMMENT '区域内容',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3501 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='内容创作附加表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_content_likes definition
+
+CREATE TABLE `infrastructure_content_likes` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '点赞状态，0：默认值，1：取消点赞 - 当对同一推送取消点赞后再次点赞，只需要更改该值',
+  `push_content_id` bigint(20) NOT NULL DEFAULT '0',
+  `from_user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '内容发出用户ID',
+  `user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '点赞用户ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_infrastructure_content_likes_push_content_id` (`push_content_id`),
+  KEY `idx_infrastructure_content_likes_from_user_id` (`from_user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='内容点赞表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_content_statistics definition
+
+CREATE TABLE `infrastructure_content_statistics` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `modules` tinyint(4) NOT NULL DEFAULT '0' COMMENT '模块',
+  `statistics` int(11) NOT NULL DEFAULT '0' COMMENT '统计数',
+  `content_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '内容ID',
+  `content_group_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '内容组ID',
+  `relation_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '关联ID',
+  `relation_name` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '关联名称',
+  `content_created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '内容创建时间',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_infrastructure_content_statistics_uni_qhdata_stxz_inf_090664` (`modules`,`relation_id`,`content_id`),
+  KEY `idx_infrastructure_content_statistics_idx_qhdata_stxz_inf_ed675e` (`content_group_id`),
+  KEY `idx_qhdata_stxz_infrastructure_content_statistics_content_id` (`content_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='内容统计表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_filter definition
+
+CREATE TABLE `infrastructure_filter` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `type` tinyint(4) NOT NULL,
+  `function_json` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `filter_field` bigint(20) DEFAULT NULL,
+  `user_id` bigint(20) DEFAULT NULL,
+  `name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `filter_fields` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '筛选字段（多个）',
+  `module` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '模块',
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10697 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- qhdata_stxz_infrastructure.infrastructure_followers definition
+
+CREATE TABLE `infrastructure_followers` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `to_user_id` bigint(20) NOT NULL COMMENT '关注的用户ID',
+  `unread` int(11) NOT NULL DEFAULT '0' COMMENT '未读数量',
+  `info_updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '信息更新时间',
+  `created_at` timestamp NOT NULL DEFAULT  CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_infrastructure_followers_user_id` (`user_id`),
+  KEY `idx_qhdata_stxz_infrastructure_followers_to_user_id` (`to_user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=179 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='关注者表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_message definition
+
+CREATE TABLE `infrastructure_message` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `module` tinyint(4) NOT NULL DEFAULT '0' COMMENT '所属模块',
+  `scene` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '消息场景',
+  `type` tinyint(4) NOT NULL DEFAULT '0' COMMENT '消息类型',
+  `relation_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '关系ID，ID OF RELATION',
+  `push_content_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '推送内容ID',
+  `user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '发送消息的用户',
+  `user_real_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '发送消息的用户真实姓名，冗余数据',
+  `routing` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '路由',
+  `subject` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '消息主题',
+  `details` varchar(512) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '消息内容',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_infrastructure_message_user_id` (`user_id`),
+  KEY `idx_infrastructure_message_push_content_id` (`push_content_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3337 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='消息';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_message_record definition
+
+CREATE TABLE `infrastructure_message_record` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `message_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '消息ID',
+  `to_user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '接收的用户ID',
+  `user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '发送消息的用户ID，冗余数据',
+  `user_real_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '发送消息的用户真实姓名，冗余数据',
+  `mark_read_at` timestamp NULL DEFAULT NULL COMMENT '已读的时间',
+  `created_at` timestamp NOT NULL DEFAULT  CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除/撤回的时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_infrastructure_message_record_message_id` (`message_id`),
+  KEY `idx_infrastructure_message_record_user_id` (`to_user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=4488 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='消息接收用户';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_message_template definition
+
+CREATE TABLE `infrastructure_message_template` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `type` tinyint(4) NOT NULL DEFAULT '0' COMMENT '消息类型',
+  `scene` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '消息场景KEY',
+  `subject` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '消息主题',
+  `details` varchar(512) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '消息内容',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `scene` (`scene`)
+) ENGINE=InnoDB AUTO_INCREMENT=120 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='消息模板';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_monitor_device_info definition
+
+CREATE TABLE `infrastructure_monitor_device_info` (
+  `id` bigint(20) NOT NULL COMMENT '主键ID',
+  `report_id` varchar(128) DEFAULT NULL COMMENT '报表ID',
+  `app_id` varchar(128) DEFAULT NULL COMMENT '应用ID',
+  `app_version` varchar(64) DEFAULT NULL COMMENT '应用版本号',
+  `event_id` varchar(128) DEFAULT NULL COMMENT '事件ID',
+  `event_type` varchar(64) DEFAULT NULL COMMENT '事件类型',
+  `page_path` varchar(1000) DEFAULT NULL COMMENT '页面路径',
+  `event_timestamp` bigint(20) DEFAULT NULL COMMENT '事件时间戳(毫秒)',
+  `session_id` varchar(128) DEFAULT NULL COMMENT '会话ID',
+  `user_id` bigint(20) DEFAULT NULL COMMENT '用户ID',
+  `user_name` varchar(100) DEFAULT NULL COMMENT '用户名',
+  `device_memory` int(11) DEFAULT NULL COMMENT '设备内存(GB)',
+  `hardware_concurrency` int(11) DEFAULT NULL COMMENT 'CPU核心数',
+  `language` varchar(32) DEFAULT NULL COMMENT '语言',
+  `network_type` varchar(32) DEFAULT NULL COMMENT '网络类型',
+  `os` varchar(64) DEFAULT NULL COMMENT '操作系统',
+  `pixel_ratio` decimal(6,2) DEFAULT NULL COMMENT '像素比',
+  `screen` varchar(64) DEFAULT NULL COMMENT '屏幕分辨率',
+  `user_agent` varchar(500) DEFAULT NULL COMMENT '用户代理UA',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `CONS134240351` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='设备信息表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_monitor_user_click_actions definition
+
+CREATE TABLE `infrastructure_monitor_user_click_actions` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '自增ID',
+  `user_id` bigint(20) DEFAULT NULL COMMENT '用户ID',
+  `user_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '用户名称',
+  `ip_addr` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'IP地址',
+  `device_info` varchar(300) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '设备信息',
+  `event_type` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '事件类型',
+  `function_name` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '功能名称',
+  `module` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '所在模块',
+  `page_name` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '页面名称',
+  `click_element` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '点击元素',
+  `content_name` varchar(300) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '内容名称',
+  `click_time` timestamp NULL DEFAULT NULL COMMENT '点击时间',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `env` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '环境信息',
+  `ip_to_region` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'IP地址转地区',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2027681445972635651 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户点击行为表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_monitor_user_view_actions definition
+
+CREATE TABLE `infrastructure_monitor_user_view_actions` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '自增ID',
+  `user_id` bigint(20) DEFAULT NULL COMMENT '用户ID',
+  `user_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '用户名称',
+  `ip_addr` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'IP地址',
+  `device_info` varchar(300) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '设备信息',
+  `event_type` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '事件类型',
+  `function_name` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '功能名称',
+  `module` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '所在模块',
+  `page_name` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '页面名称',
+  `tab` varchar(300) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'TAB页签',
+  `stay_duration` int(11) DEFAULT NULL COMMENT '停留时长',
+  `start_time` timestamp NULL DEFAULT NULL COMMENT '开始时间',
+  `end_time` timestamp NULL DEFAULT NULL COMMENT '结束时间',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `env` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '环境信息',
+  `ip_to_region` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'IP地址转地区',
+  `event_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '事件ID',
+  `status` tinyint(4) DEFAULT NULL COMMENT '更新状态（1：未更新，2：定时任务更新，3：前端上报更新）',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2027681460149383170 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户点击行为表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_permission definition
+
+CREATE TABLE `infrastructure_permission` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `from_user` bigint(20) NOT NULL COMMENT '来源用户',
+  `to_user` bigint(20) NOT NULL COMMENT '目标用户',
+  `module_id` bigint(20) NOT NULL COMMENT '模块ID',
+  `type` tinyint(4) NOT NULL COMMENT '权限类型，1：读、2：读写',
+  `extra` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '额外信息，JSON格式',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `module` varchar(45) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '授权模块',
+  `relation_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '关联ID，特定业务场景使用的业务ID',
+  PRIMARY KEY (`id`),
+  KEY `key_to_user` (`to_user`,`module_id`,`module`)
+) ENGINE=InnoDB AUTO_INCREMENT=5063 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- qhdata_stxz_infrastructure.infrastructure_public_label definition
+
+CREATE TABLE `infrastructure_public_label` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `label_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '名称',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `priority` bigint(20) DEFAULT NULL COMMENT '排序',
+  `type_id` bigint(20) DEFAULT NULL COMMENT '分类类型ID',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=141 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='公共标签';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_public_label_type definition
+
+CREATE TABLE `infrastructure_public_label_type` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `type` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '分类类型名称',
+  `user_identity` tinyint(4) DEFAULT NULL COMMENT '类型对应的身份',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='公共标签类型表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_push_content definition
+
+CREATE TABLE `infrastructure_push_content` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `module` tinyint(4) NOT NULL DEFAULT '0' COMMENT '所属模块',
+  `scene` tinyint(4) NOT NULL DEFAULT '0' COMMENT '触发场景',
+  `scene_of_message` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '消息触发场景',
+  `type` tinyint(4) NOT NULL DEFAULT '0' COMMENT '类型',
+  `way` tinyint(4) NOT NULL DEFAULT '0' COMMENT '方式',
+  `likes` int(11) NOT NULL DEFAULT '0' COMMENT '点赞数量',
+  `comments` int(11) NOT NULL DEFAULT '0' COMMENT '评论数量',
+  `number_of_read` int(11) NOT NULL DEFAULT '0' COMMENT '已读数量',
+  `content_group_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '内容组ID',
+  `content_ids` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '内容ID数组文本，以英文逗号,分割；冗余数据',
+  `label_ids` varchar(512) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '标签ID数组文本，以英文逗号,分割；冗余数据',
+  `relation_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '关联ID，如报告ID',
+  `user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '发送推送的用户ID',
+  `user_real_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '发送推送的用户真实姓名，冗余数据',
+  `title` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '推送标题',
+  `remark` varchar(512) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '推送备注',
+  `cover` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '封面',
+  `postscript` varchar(512) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '附言',
+  `is_dynamic_data` tinyint(4) DEFAULT '0' COMMENT '是动态数据 0：否 1：是；冗余数据',
+  `audit_status` tinyint(4) DEFAULT NULL COMMENT '审核状态，NULL：非审核类型、0：待审核、1：通过、2：驳回',
+  `extra` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '附加信息',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除/撤回的时间',
+  `sent` tinyint(4) NOT NULL DEFAULT '1' COMMENT '发送状态，1：发送完毕 0：待发送',
+  `way_type` tinyint(4) DEFAULT NULL COMMENT '方式类型，1：用户、2：地区、3：标签',
+  `number_of_shared` int(11) NOT NULL DEFAULT '0' COMMENT '分享次数',
+  `number_of_retransmission` int(11) NOT NULL DEFAULT '0' COMMENT '转推次数',
+  `way_more` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '更多方式；方式类型，0：数据头条（公开）1：用户、2：地区、3：用户标签；当 WAY 为 0（公开）时，忽略其他推送用户类型',
+  `operation_time` timestamp NULL DEFAULT NULL COMMENT '操作时间，头条管理端操作审核和更新时触发',
+  `relation_group_id` bigint(20) DEFAULT NULL COMMENT '关联组ID，如主题报告ID',
+  `label_type_id` bigint(20) DEFAULT NULL COMMENT '标签类型ID',
+  PRIMARY KEY (`id`),
+  KEY `idx_infrastructure_push_content_user_id` (`user_id`),
+  KEY `idx_infrastructure_push_content_relation_id` (`relation_id`),
+  KEY `idx_infrastructure_push_content_way` (`way`),
+  KEY `idx_infrastructure_push_content_created_at` (`created_at`)
+) ENGINE=InnoDB AUTO_INCREMENT=2689 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_push_content_comments definition
+
+CREATE TABLE `infrastructure_push_content_comments` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `push_content_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '推送内容ID',
+  `user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '评论用户ID',
+  `user_real_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '评论用户的真实姓名，冗余数据',
+  `reply_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '回复ID，用于区分评论OR回复',
+  `comments` varchar(512) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '评论',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `reply_user_real_name` char(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '回复的用户的真实姓名',
+  PRIMARY KEY (`id`),
+  KEY `infrastructure_push_content_comments_push_content_id` (`push_content_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=512 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送内容评论表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_push_content_copy definition
+
+CREATE TABLE `infrastructure_push_content_copy` (
+  `id` bigint(20) NOT NULL,
+  `module` tinyint(4) NOT NULL DEFAULT '0',
+  `scene` tinyint(4) NOT NULL DEFAULT '0',
+  `scene_of_message` varchar(8) NOT NULL DEFAULT '',
+  `type` tinyint(4) NOT NULL DEFAULT '0',
+  `way` tinyint(4) NOT NULL DEFAULT '0',
+  `likes` int(11) NOT NULL DEFAULT '0',
+  `comments` int(11) NOT NULL DEFAULT '0',
+  `number_of_read` int(11) NOT NULL DEFAULT '0',
+  `content_group_id` bigint(20) NOT NULL DEFAULT '0',
+  `content_ids` varchar(256) NOT NULL DEFAULT '',
+  `label_ids` varchar(512) NOT NULL DEFAULT '',
+  `relation_id` bigint(20) NOT NULL DEFAULT '0',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `user_id` bigint(20) NOT NULL DEFAULT '0',
+  `user_real_name` varchar(128) NOT NULL DEFAULT '',
+  `title` varchar(128) NOT NULL DEFAULT '',
+  `remark` varchar(512) NOT NULL DEFAULT '',
+  `cover` varchar(256) NOT NULL DEFAULT '',
+  `postscript` varchar(512) NOT NULL DEFAULT '',
+  `is_dynamic_data` tinyint(4) DEFAULT '0',
+  `audit_status` tinyint(4) DEFAULT NULL,
+  `extra` varchar(256) NOT NULL DEFAULT '',
+  `sent` tinyint(4) NOT NULL DEFAULT '1',
+  `way_type` tinyint(4) DEFAULT NULL,
+  `number_of_shared` int(11) NOT NULL DEFAULT '0',
+  `number_of_retransmission` int(11) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+-- qhdata_stxz_infrastructure.infrastructure_push_content_extra definition
+
+CREATE TABLE `infrastructure_push_content_extra` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `push_content_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '推送内容ID',
+  `routing_of_message` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '消息路由，冗余数据',
+  `user_department_name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '发送推送的用户的部门名称，冗余数据',
+  `to_users` longtext COLLATE utf8mb4_unicode_ci COMMENT '接收推送的用户信息',
+  `to_user_areas` longtext COLLATE utf8mb4_unicode_ci COMMENT '餐厅用户地区CODE数组',
+  `to_user_label_ids` longtext COLLATE utf8mb4_unicode_ci COMMENT '餐厅用户标签ID数组',
+  `to_users_for_restaurant` longtext COLLATE utf8mb4_unicode_ci COMMENT '餐厅用户信息',
+  `content_of_areas` longtext COLLATE utf8mb4_unicode_ci COMMENT '区域内容',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2151 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送内容附加表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_push_content_extra_new definition
+
+CREATE TABLE `infrastructure_push_content_extra_new` (
+  `id` bigint(20) NOT NULL COMMENT '主键id',
+  `push_content_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '推送内容id',
+  `routing_of_message` varchar(255) DEFAULT NULL COMMENT '消息路由，冗余数据',
+  `user_department_name` varchar(255) DEFAULT NULL COMMENT '发送推送的用户的部门名称，冗余数据',
+  `to_users` varchar(2048) DEFAULT NULL COMMENT '接收推送的用户信息',
+  `to_user_areas` varchar(2048) DEFAULT NULL COMMENT '餐厅用户地区code数组',
+  `to_user_label_ids` varchar(2048) DEFAULT NULL COMMENT '餐厅用户标签id数组',
+  `to_users_for_restaurant` varchar(2048) DEFAULT NULL COMMENT '餐厅用户信息',
+  `content_of_areas` varchar(2048) DEFAULT NULL COMMENT '区域内容',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='推送内容附加表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_push_content_label_relation definition
+
+CREATE TABLE `infrastructure_push_content_label_relation` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `push_content_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '推送内容ID',
+  `label_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '公共标签ID',
+  PRIMARY KEY (`id`),
+  KEY `idx_infrastructure_push_content_label_relation_push_content_id` (`push_content_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1804 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送和标签关系表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_push_content_likes definition
+
+CREATE TABLE `infrastructure_push_content_likes` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '点赞状态，0：默认值，1：取消点赞 - 当对同一推送取消点赞后再次点赞，只需要更改该值',
+  `push_content_id` bigint(20) NOT NULL DEFAULT '0',
+  `from_user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '内容发出用户ID',
+  `user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '点赞用户ID',
+  `user_real_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '点赞用户的真实姓名，冗余数据',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_infrastructure_push_content_likes_push_content_id` (`push_content_id`),
+  KEY `idx_infrastructure_push_content_likes_from_user_id` (`from_user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=239 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送内容点赞表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_push_content_read definition
+
+CREATE TABLE `infrastructure_push_content_read` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `push_content_id` bigint(20) NOT NULL DEFAULT '0',
+  `from_user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '内容发出用户ID',
+  `user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '阅读用户ID',
+  `user_real_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '阅读用户的真实姓名，冗余数据',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `ip_address` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'IP地址',
+  PRIMARY KEY (`id`),
+  KEY `idx_infrastructure_push_content_read_push_content_id` (`push_content_id`),
+  KEY `idx_infrastructure_push_content_read_from_user_id` (`from_user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=11080 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送内容阅读表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_push_content_record definition
+
+CREATE TABLE `infrastructure_push_content_record` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `type` tinyint(4) NOT NULL DEFAULT '0' COMMENT '推送内容类型，冗余数据',
+  `push_content_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '推送内容ID',
+  `content_group_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '内容组ID；冗余数据',
+  `content_ids` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '内容ID数组文本，以英文逗号,分割；冗余数据',
+  `from_user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '发送推送的用户ID，冗余数据',
+  `from_user_real_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '发送推送的用户真实姓名，冗余数据',
+  `user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '接收的用户ID',
+  `mark_read_at` timestamp NULL DEFAULT NULL COMMENT '已读的时间',
+  `user_real_name` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '接收的用户真实姓名，冗余数据',
+  `label_ids` varchar(512) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '标签ID数组文本，以英文逗号,分割；冗余数据',
+  `audit_status` tinyint(4) DEFAULT NULL COMMENT '审核状态，冗余数据',
+  `title` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '推送标题，冗余数据',
+  `created_at` timestamp NOT NULL DEFAULT  CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除/撤回的时间',
+  `retransmission_postscript` varchar(512) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '转推附言',
+  `retransmission_user_id` bigint(20) DEFAULT NULL COMMENT '转推用户ID',
+  `retransmission_user_real_name` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '转推用户真实姓名',
+  PRIMARY KEY (`id`),
+  KEY `idx_infrastructure_push_content_record_push_content_id` (`push_content_id`),
+  KEY `idx_infrastructure_push_content_record_user_id` (`user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3691 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送内容接收用户';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_push_content_retweets definition
+
+CREATE TABLE `infrastructure_push_content_retweets` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `push_content_id` bigint(20) NOT NULL DEFAULT '0',
+  `from_user_id` bigint(20) NOT NULL DEFAULT '0',
+  `user_id` bigint(20) NOT NULL DEFAULT '0',
+  `user_real_name` varchar(128) NOT NULL DEFAULT '',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_93200703897600` (`id`),
+  KEY `infrastructure_push_content_retweets_push_content_id` (`push_content_id`),
+  KEY `infrastructure_push_content_retweets_from_user_id` (`from_user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+-- qhdata_stxz_infrastructure.infrastructure_push_content_shares definition
+
+CREATE TABLE `infrastructure_push_content_shares` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '自增id',
+  `push_content_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '推送内容id',
+  `from_user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '来源用户id',
+  `user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '用户id',
+  `user_real_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '用户真实名称',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `secret_key` varchar(256) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '秘钥',
+  `status` tinyint(4) DEFAULT '0' COMMENT '0：默认状态 1：分享成功',
+  PRIMARY KEY (`id`),
+  KEY `infrastructure_push_content_shares_from_user_id` (`from_user_id`),
+  KEY `infrastructure_push_content_shares_push_content_id` (`push_content_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=168 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- qhdata_stxz_infrastructure.infrastructure_push_content_statistics definition
+
+CREATE TABLE `infrastructure_push_content_statistics` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '用户ID',
+  `way` tinyint(4) NOT NULL DEFAULT '0' COMMENT '推送方式',
+  `type` tinyint(4) NOT NULL DEFAULT '0' COMMENT '类型，0：类型、1：标签、2：创建人（推送人）',
+  `type_value` bigint(20) NOT NULL DEFAULT '0' COMMENT '类型值',
+  `statistics` int(11) NOT NULL DEFAULT '0' COMMENT '统计数',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_infrastructure_push_content_statistics_uni_qhdata_stx_00b20a` (`way`,`user_id`,`type`,`type_value`),
+  KEY `idx_qhdata_stxz_infrastructure_push_content_statistics_user_id` (`user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=140 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送统计表';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_push_content_sync_log definition
+
+CREATE TABLE `infrastructure_push_content_sync_log` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `channel` tinyint(4) NOT NULL DEFAULT '0' COMMENT '推送渠道',
+  `status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '状态',
+  `retries` tinyint(4) NOT NULL DEFAULT '0' COMMENT '重试次数',
+  `push_content_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '推送内容ID',
+  `push_record_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '推送记录ID',
+  `feedback` varchar(512) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '推送反馈',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_infrastructure_push_content_sync_log_push_content_id` (`push_content_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送同步日志';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_sensitive_word_import_log definition
+
+CREATE TABLE `infrastructure_sensitive_word_import_log` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '自增ID',
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '敏感词名称',
+  `status` bigint(20) DEFAULT '0' COMMENT '敏感词状态 1：启用  0： 不启用',
+  `type` tinyint(4) DEFAULT NULL COMMENT '类型  新增：1  更新：2',
+  `version` int(11) DEFAULT NULL COMMENT '导入版本',
+  `created_by` bigint(20) DEFAULT NULL COMMENT '创建者',
+  `updated_by` bigint(20) DEFAULT NULL COMMENT '修改者',
+  `deleted_by` bigint(20) DEFAULT NULL COMMENT '删除者',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=287 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏感词导入更新记录';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_sensitive_word_manage definition
+
+CREATE TABLE `infrastructure_sensitive_word_manage` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '自增ID',
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '敏感词名称',
+  `status` bigint(20) DEFAULT '0' COMMENT '敏感词状态 1：启用  0： 不启用',
+  `version` int(11) DEFAULT NULL COMMENT '导入版本',
+  `created_by` bigint(20) DEFAULT NULL COMMENT '创建者',
+  `updated_by` bigint(20) DEFAULT NULL COMMENT '修改者',
+  `deleted_by` bigint(20) DEFAULT NULL COMMENT '删除者',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3430 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏感词管理';
+
+
+-- qhdata_stxz_infrastructure.infrastructure_used_collection_folder definition
+
+CREATE TABLE `infrastructure_used_collection_folder` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '用户ID',
+  `collection_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '收藏ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_infrastructure_used_collection_folder_user_id` (`user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='使用过的收藏文件夹表';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- qhdata_stxz_macro_search.template definition
+use qhdata_stxz_macro_search;
+
+CREATE TABLE `template` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) NOT NULL,
+  `name` varchar(60) NOT NULL,
+  `period_type` tinyint(4) NOT NULL,
+  `index_codes` text,
+  `index_names` text,
+  `area_codes` text,
+  `area_names` text,
+  `start_time` varchar(10) DEFAULT NULL,
+  `end_time` varchar(10) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `query_by` tinyint(4) DEFAULT NULL,
+  `area_config` text,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=183 DEFAULT CHARSET=utf8mb4;
+
+
+-- qhdata_stxz_macro_search.upload_record definition
+
+CREATE TABLE `upload_record` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) DEFAULT NULL,
+  `occur_period` varchar(10) DEFAULT NULL,
+  `period_type` varchar(20) DEFAULT NULL,
+  `data_source` varchar(20) DEFAULT NULL,
+  `data_requirement` varchar(20) DEFAULT NULL,
+  `data_update_time` varchar(20) DEFAULT NULL,
+  `file_name` varchar(100) DEFAULT NULL,
+  `status` tinyint(4) DEFAULT NULL,
+  `file_uri` text,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `user_name` varchar(50) DEFAULT NULL,
+  `user_roles` text,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=69 DEFAULT CHARSET=utf8mb4;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- qhdata_stxz_report.occur_period_convert definition
+use  qhdata_stxz_report;
+
+CREATE TABLE `occur_period_convert` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `collection_id` bigint(20) NOT NULL,
+  `type` tinyint(4) NOT NULL,
+  `column_id` bigint(20) NOT NULL,
+  `column_name` varchar(50) NOT NULL,
+  `copy_from` bigint(20) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_90772213654300` (`id`),
+  KEY `idx_qhdata_stxz_graph_occur_period_convert_collection_id` (`collection_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+-- qhdata_stxz_report.report definition
+
+CREATE TABLE `report` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(45) NOT NULL,
+  `parent_id` bigint(20) NOT NULL,
+  `user_id` bigint(20) NOT NULL,
+  `priority` bigint(20) NOT NULL DEFAULT '0',
+  `manager_id` bigint(20) NOT NULL,
+  `type` tinyint(4) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `report_name` varchar(50) DEFAULT NULL,
+  `copy_from` bigint(20) DEFAULT '0',
+  `is_publish` tinyint(4) DEFAULT '0',
+  `approval_status` tinyint(4) DEFAULT '0',
+  `report_content` longtext,
+  `time_granule` tinyint(4) DEFAULT NULL,
+  `specific_time` varchar(50) DEFAULT NULL,
+  `version` int(11) DEFAULT '1',
+  `is_generate` tinyint(4) DEFAULT '0',
+  `dynamic_config` longtext,
+  `cover_url` varchar(200) DEFAULT NULL,
+  `is_latest` tinyint(4) DEFAULT '0',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_90762783649800` (`id`),
+  KEY `report_parent_id` (`parent_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+-- qhdata_stxz_report.report_copy_detail definition
+
+CREATE TABLE `report_copy_detail` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `task_id` bigint(20) DEFAULT NULL COMMENT '导出任务ID',
+  `resource` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '资源组件标识',
+  `resource_id` bigint(20) DEFAULT NULL COMMENT '资源组件ID',
+  `type` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '资源组件类型：GRAPH-图表，FORM-表单',
+  `name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '组件名称(SHEET名称)',
+  `result` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '结果JSON',
+  `status` tinyint(4) DEFAULT NULL COMMENT '状态：0-初始化，1-待执行，2-执行中，3-执行成功，4-执行失败',
+  `remark` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=819 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表复制详情表';
+
+
+-- qhdata_stxz_report.report_copy_task definition
+
+CREATE TABLE `report_copy_task` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `special_id` bigint(20) DEFAULT NULL COMMENT '专题ID',
+  `node_id` bigint(20) DEFAULT NULL COMMENT '节点ID',
+  `user_id` bigint(20) DEFAULT NULL COMMENT '用户ID',
+  `progress` tinyint(4) DEFAULT NULL COMMENT '进度',
+  `remark` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+  `status` tinyint(4) DEFAULT '0' COMMENT '状态：0-未开始，1-待执行，2-执行中，3-执行成功，4-执行失败，5-已完成',
+  `executor_time` bigint(20) DEFAULT NULL COMMENT '执行时间(毫秒)',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=583 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表复制任务表';
+
+
+-- qhdata_stxz_report.report_dynamic_text_input_config definition
+
+CREATE TABLE `report_dynamic_text_input_config` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '自增ID',
+  `node_id` bigint(20) DEFAULT NULL COMMENT '节点ID',
+  `special_id` bigint(20) DEFAULT NULL COMMENT '专题ID',
+  `topic_id` bigint(20) DEFAULT NULL COMMENT '主题ID',
+  `type` tinyint(4) DEFAULT NULL COMMENT '参数类型',
+  `group_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '分组配置',
+  `index_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '指标配置',
+  `occur_period_field_id` bigint(20) DEFAULT NULL COMMENT '数据期字段ID',
+  `occur_period_field` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据期字段',
+  `time_granule` tinyint(4) DEFAULT NULL COMMENT '时间颗粒度（1：年，2：季，3：月）',
+  `default_time` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '默认时间',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  `instance_id` bigint(20) DEFAULT NULL COMMENT '数据源实例ID',
+  `table_id` bigint(20) DEFAULT NULL COMMENT '数据表ID',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=8755 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态文本报告参数入参';
+
+
+-- qhdata_stxz_report.report_dynamic_text_params definition
+
+CREATE TABLE `report_dynamic_text_params` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '自增ID',
+  `node_id` bigint(20) DEFAULT NULL COMMENT '节点ID',
+  `special_id` bigint(20) DEFAULT NULL COMMENT '专题ID',
+  `topic_id` bigint(20) DEFAULT NULL COMMENT '主题ID',
+  `dynamic_text_id` bigint(20) DEFAULT NULL COMMENT '动态文本ID',
+  `name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '参数名称',
+  `type` tinyint(4) DEFAULT NULL COMMENT '参数类型',
+  `dimension_type` tinyint(4) DEFAULT NULL COMMENT '维度类型（取值类型或者对比类型中的细分类型）',
+  `input_config_id` bigint(20) DEFAULT NULL COMMENT '入参配置ID',
+  `input_group_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '入参分组配置',
+  `input_index_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '入参指标配置',
+  `output_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '出参配置',
+  `occur_period_field_id` bigint(20) DEFAULT NULL COMMENT '数据期字段ID',
+  `occur_period_field` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据期字段',
+  `time_granule` tinyint(4) DEFAULT NULL COMMENT '时间颗粒度（1：年，2：季，3：月）',
+  `default_time` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '默认时间',
+  `data` longtext COLLATE utf8mb4_unicode_ci COMMENT '文本数据',
+  `show_data` longtext COLLATE utf8mb4_unicode_ci COMMENT '文本展示数据',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
+  `exception_text` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '异常文本',
+  `hash` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '动态参数哈希值',
+  `instance_id` bigint(20) DEFAULT '-1' COMMENT '数据源实例ID',
+  `table_id` bigint(20) DEFAULT '0' COMMENT '数据表ID',
+  `db_type` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据库类型；来自数据服务MYSQL，STARROCKS，DM，KINGBASE',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3996 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态文本参数表';
+
+
+-- qhdata_stxz_report.report_dynamic_text_results definition
+
+CREATE TABLE `report_dynamic_text_results` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `status` bigint(20) DEFAULT NULL COMMENT '任务状态：0，待刷新；1，刷新中；2，刷新成功；3，刷新失败；',
+  `text_param_id` bigint(20) DEFAULT NULL COMMENT '参数表ID',
+  `condition_hash` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '条件HASH',
+  `data` longtext COLLATE utf8mb4_unicode_ci COMMENT '结果',
+  `expired_time` timestamp NULL DEFAULT NULL COMMENT '结果过期时间',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `message` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '异常信息',
+  `period_value` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据期值',
+  `dynamic_condition` longtext COLLATE utf8mb4_unicode_ci COMMENT '筛选条件',
+  `exec_time` int(11) DEFAULT NULL COMMENT '动态查数执行时间',
+  `batch_id` bigint(20) DEFAULT NULL COMMENT '批次ID，用于强刷批量插入',
+  PRIMARY KEY (`id`),
+  KEY `idx_report_dynamic_text_results_text_param_id` (`text_param_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=30901 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态文本任务结果表';
+
+
+-- qhdata_stxz_report.report_export_detail definition
+
+CREATE TABLE `report_export_detail` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `resource` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '资源标识',
+  `name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '资源名称',
+  `task_id` bigint(20) DEFAULT NULL COMMENT '任务id',
+  `type` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '资源类型',
+  `query_dto` longtext COLLATE utf8mb4_unicode_ci COMMENT '动态查数dto',
+  `config` longtext COLLATE utf8mb4_unicode_ci COMMENT '组件配置',
+  `data` longtext COLLATE utf8mb4_unicode_ci COMMENT '静态数据',
+  `is_dynamic` tinyint(4) DEFAULT NULL COMMENT '是否动态查数',
+  `status` tinyint(4) DEFAULT NULL COMMENT '状态',
+  `file_uri` longtext COLLATE utf8mb4_unicode_ci COMMENT '文件uri minIO',
+  `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `need_pic` tinyint(4) DEFAULT NULL COMMENT '组件是否需要图片',
+  `pic_uri` longtext COLLATE utf8mb4_unicode_ci COMMENT '图片URI MINIO地址',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1961 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='专题导出明细';
+
+
+-- qhdata_stxz_report.report_export_task definition
+
+CREATE TABLE `report_export_task` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `special_id` bigint(20) DEFAULT NULL COMMENT '专题id',
+  `node_id` bigint(20) DEFAULT NULL COMMENT '节点id',
+  `user_id` bigint(20) DEFAULT NULL COMMENT '用户id',
+  `name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '专题-节点名称',
+  `host` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `uri` longtext COLLATE utf8mb4_unicode_ci COMMENT 'minIO 文件地址',
+  `progress` tinyint(4) DEFAULT NULL COMMENT '进度条',
+  `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+  `status` tinyint(4) DEFAULT '0' COMMENT '状态',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=815 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='专题导出';
+
+
+-- qhdata_stxz_report.report_history definition
+
+CREATE TABLE `report_history` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `report_id` bigint(20) NOT NULL,
+  `name` varchar(45) NOT NULL,
+  `user_id` bigint(20) NOT NULL,
+  `priority` bigint(20) NOT NULL DEFAULT '0',
+  `manager_id` bigint(20) NOT NULL,
+  `report_name` varchar(50) DEFAULT NULL,
+  `report_content` longtext,
+  `time_granule` tinyint(4) DEFAULT NULL,
+  `specific_time` varchar(50) DEFAULT NULL,
+  `copy_from` bigint(20) DEFAULT '0',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `version` int(11) DEFAULT NULL,
+  `dynamic_config` longtext,
+  `cover_url` varchar(200) DEFAULT NULL,
+  `is_latest` tinyint(4) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_90762641904000` (`id`),
+  KEY `report_history_version` (`version`),
+  KEY `report_id` (`report_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+-- qhdata_stxz_report.report_node definition
+
+CREATE TABLE `report_node` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '名称',
+  `special_id` bigint(20) NOT NULL COMMENT '专题ID',
+  `parent_id` bigint(20) NOT NULL COMMENT '父级节点ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `config_json` longtext COLLATE utf8mb4_unicode_ci COMMENT '页面配置JSON',
+  `source_num` int(11) DEFAULT NULL COMMENT '图表资源数',
+  `priority` int(11) DEFAULT NULL COMMENT '顺序',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `table_ids` varchar(2048) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '表id',
+  `type` tinyint(4) DEFAULT '1' COMMENT '节点类型，1：页面，2：文件夹',
+  `node_icon` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '节点图标',
+  `pc_show` tinyint(4) DEFAULT NULL COMMENT 'pc 端显示，1：显示 0：不显示',
+  `mobile_show` tinyint(4) DEFAULT NULL COMMENT '移动端显示，1：显示，0：不显示',
+  `common_json` longtext COLLATE utf8mb4_unicode_ci COMMENT '节点通用设置',
+  `page_jumps_type` tinyint(4) DEFAULT NULL COMMENT '页面跳转类型',
+  `open_way` tinyint(4) DEFAULT NULL COMMENT '打开方式',
+  `page_jumps_special_id` bigint(20) DEFAULT NULL COMMENT '专题ID',
+  `page_jumps_menu_id` bigint(20) DEFAULT NULL COMMENT '菜单ID，即节点ID',
+  `page_jumps_url` varchar(4000) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '页面跳转地址',
+  `page_jumps_provider_type` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '页面跳转厂商类型',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_report_report_node_special_id` (`special_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=12480 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='主题报告-页面节点表';
+
+
+-- qhdata_stxz_report.report_node_filter definition
+
+CREATE TABLE `report_node_filter` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `node_id` bigint(20) NOT NULL COMMENT '页面ID',
+  `filter_id` bigint(20) NOT NULL COMMENT '筛选器ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_report_report_node_filter_node_id` (`node_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='筛选器关联页面表';
+
+
+-- qhdata_stxz_report.report_node_log definition
+
+CREATE TABLE `report_node_log` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `type` tinyint(4) NOT NULL COMMENT '类型：1 页面 2 弹窗',
+  `config_json` longtext COLLATE utf8mb4_unicode_ci COMMENT '配置JSON',
+  `obj_id` bigint(20) NOT NULL COMMENT '页面、弹窗ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_report_report_node_log_obj_id` (`obj_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=36348 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用于记录编辑页面及弹窗的日志';
+
+
+-- qhdata_stxz_report.report_node_record definition
+
+CREATE TABLE `report_node_record` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `node_id` bigint(20) NOT NULL COMMENT '页面ID',
+  `user_id` bigint(20) NOT NULL COMMENT '操作人ID',
+  `record_json` longtext COLLATE utf8mb4_unicode_ci COMMENT '操作记录JSON',
+  `real_name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '操作人姓名',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_report_report_node_record_node_id` (`node_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='主题报告-页面节点弹窗表';
+
+
+-- qhdata_stxz_report.report_node_window definition
+
+CREATE TABLE `report_node_window` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `node_id` bigint(20) NOT NULL COMMENT '页面ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `config_json` longtext COLLATE utf8mb4_unicode_ci COMMENT '页面配置JSON',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_report_report_node_window_node_id` (`node_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=620 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='主题报告-页面节点弹窗表';
+
+
+-- qhdata_stxz_report.report_replace_detail definition
+
+CREATE TABLE `report_replace_detail` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `task_id` bigint(20) NOT NULL COMMENT '任务id',
+  `resource` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源组件id',
+  `type` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '组件类型 图表 报表 指标',
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `is_finished` tinyint(4) DEFAULT '0',
+  `retries` tinyint(4) DEFAULT '0',
+  `source_table` bigint(20) NOT NULL COMMENT '原表id',
+  `target_table` bigint(20) NOT NULL COMMENT '替换的id',
+  `target_db` bigint(20) DEFAULT NULL COMMENT '目标db',
+  `source_fields` longtext COLLATE utf8mb4_unicode_ci COMMENT '源字段列表',
+  `target_fields` longtext COLLATE utf8mb4_unicode_ci COMMENT '字段映射关系',
+  `status` tinyint(4) NOT NULL COMMENT '状态',
+  `origin` longtext COLLATE utf8mb4_unicode_ci COMMENT '原配置 不同类型的不一样',
+  `result` longtext COLLATE utf8mb4_unicode_ci COMMENT '替换结果',
+  `config` longtext COLLATE utf8mb4_unicode_ci COMMENT '前端自存自取配置',
+  `remark` longtext COLLATE utf8mb4_unicode_ci COMMENT '备注',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=564 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='替换进度表';
+
+
+-- qhdata_stxz_report.report_replace_task definition
+
+CREATE TABLE `report_replace_task` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `special_id` bigint(20) DEFAULT NULL COMMENT '专题id',
+  `node_id` bigint(20) DEFAULT NULL COMMENT '节点id',
+  `status` tinyint(4) DEFAULT NULL COMMENT '0：待执行  1：执行中  2：执行完成  3：调度中',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=418 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='专题数据源替换任务表';
+
+
+-- qhdata_stxz_report.report_resource definition
+
+CREATE TABLE `report_resource` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `report_id` bigint(20) DEFAULT NULL,
+  `resource_id` bigint(20) DEFAULT NULL,
+  `resource_data` longtext,
+  `is_dynamic` tinyint(4) DEFAULT NULL,
+  `copy_from` bigint(20) DEFAULT '0',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `version` int(11) DEFAULT '1',
+  `resource_type` tinyint(4) DEFAULT NULL,
+  `static_data` longtext,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_90762524962000` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+-- qhdata_stxz_report.report_resource_history definition
+
+CREATE TABLE `report_resource_history` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `report_id` bigint(20) DEFAULT NULL,
+  `resource_id` bigint(20) DEFAULT NULL,
+  `resource_data` longtext,
+  `is_dynamic` tinyint(4) DEFAULT NULL,
+  `copy_from` bigint(20) DEFAULT '0',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `version` int(11) DEFAULT NULL,
+  `resource_type` tinyint(4) DEFAULT NULL,
+  `report_resource_id` bigint(20) DEFAULT NULL,
+  `static_data` longtext,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_90762408466800` (`id`),
+  KEY `report_resource_history_version` (`version`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+-- qhdata_stxz_report.report_share definition
+
+CREATE TABLE `report_share` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `report_id` bigint(20) NOT NULL,
+  `user_id` bigint(20) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `parent_id` bigint(20) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_90762291694700` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+-- qhdata_stxz_report.report_special definition
+
+CREATE TABLE `report_special` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '名称',
+  `topic_id` bigint(20) NOT NULL COMMENT '主题ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `status` int(11) NOT NULL DEFAULT '0' COMMENT '状态 0：未发布 1：审核中 2：驳回 3：已发布',
+  `common_json` longtext COLLATE utf8mb4_unicode_ci COMMENT '通用设置',
+  `cover_url` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '封面',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `table_type` tinyint(4) DEFAULT NULL COMMENT '表类型，0：我的收藏 1：数据表',
+  `table_id` bigint(20) DEFAULT NULL COMMENT '数据表id',
+  `special_type` tinyint(4) DEFAULT '0' COMMENT '专题类型，0：固定尺寸 1：跨平台自适应',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_report_report_special_topic_id` (`topic_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3128 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='主题报告-专题表';
+
+
+-- qhdata_stxz_report.report_special_audit definition
+
+CREATE TABLE `report_special_audit` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `special_id` decimal(20,0) NOT NULL COMMENT '专题ID',
+  `user_id` decimal(20,0) NOT NULL COMMENT '用户ID',
+  `type` int(11) NOT NULL DEFAULT '0' COMMENT '类型 0：待审核 1：通过 2：驳回',
+  `comments` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '备注，如驳回理由',
+  `priority` tinyint(4) DEFAULT NULL COMMENT '优先级',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_report_report_special_audit_special_id` (`special_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='主题报告-审核表';
+
+
+-- qhdata_stxz_report.report_topic definition
+
+CREATE TABLE `report_topic` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(45) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件夹名称',
+  `parent_id` bigint(20) NOT NULL COMMENT '父级ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `priority` bigint(20) NOT NULL DEFAULT '0' COMMENT '排序值，从大到小排序',
+  `manger_id` bigint(20) NOT NULL COMMENT '管理人ID',
+  `type` tinyint(4) DEFAULT NULL COMMENT '类型 类型（1：文件夹，2：主题）',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_report_report_topic_parent_id` (`parent_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1702 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='主题报告-主题目录表';
+
+
+-- qhdata_stxz_report.report_topic_share definition
+
+CREATE TABLE `report_topic_share` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `topic_id` bigint(20) NOT NULL COMMENT '主题ID',
+  `user_id` bigint(20) NOT NULL COMMENT '被共享人ID',
+  `parent_id` bigint(20) NOT NULL COMMENT '父级ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=213 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- qhdata_stxz_report.report_window_filter definition
+
+CREATE TABLE `report_window_filter` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `window_id` bigint(20) NOT NULL COMMENT '弹窗ID',
+  `filter_id` bigint(20) NOT NULL COMMENT '筛选器ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='筛选器关联弹窗表';
+
+
+-- qhdata_stxz_report.resource_refers definition
+
+CREATE TABLE `resource_refers` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `node_id` bigint(20) NOT NULL COMMENT '节点ID',
+  `special_id` bigint(20) NOT NULL COMMENT '专题ID',
+  `window_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '弹窗ID',
+  `resource` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源组件哈希',
+  `type` tinyint(4) NOT NULL COMMENT '资源类型',
+  `resource_id` bigint(20) NOT NULL COMMENT '资源ID',
+  `parent_id` bigint(20) DEFAULT NULL COMMENT '资源父级ID',
+  `config` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '资源前端配置',
+  `version` bigint(20) DEFAULT NULL COMMENT '节点批次版本 用于ABA更新删除记录',
+  `table_ids` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '使用到的表IDS',
+  `module` tinyint(4) NOT NULL COMMENT '模块',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=21935 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='专题节点资源血缘关系';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- qhdata_stxz_text_report.auto_report definition
+use qhdata_stxz_text_report;
+
+CREATE TABLE `auto_report` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '报告名称',
+  `parent_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '上级目录ID',
+  `occur_period` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据期',
+  `time_format_v2` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据期格式化枚举',
+  `template_id` bigint(20) NOT NULL COMMENT '模板ID',
+  `template_version` bigint(20) DEFAULT NULL COMMENT '模板版本号',
+  `publish_at` timestamp NULL DEFAULT NULL COMMENT '发布时间',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `type` tinyint(4) DEFAULT NULL COMMENT '1文件夹 2报告',
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `display_content_enum` tinyint(4) DEFAULT NULL COMMENT '数据期颗粒度',
+  `occur_period_formatted` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据期格式化后的值',
+  `report_uri` varchar(256) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'MINIO文件地址',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=259 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='自动化报告';
+
+
+-- qhdata_stxz_text_report.auto_template definition
+
+CREATE TABLE `auto_template` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(256) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '模板名称',
+  `user_id` bigint(20) DEFAULT NULL COMMENT '用户ID',
+  `parent_id` bigint(20) DEFAULT NULL COMMENT '上级ID',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `type` tinyint(4) DEFAULT NULL COMMENT '1文件夹 2报告模板',
+  `priority` bigint(20) DEFAULT '0' COMMENT '排序值 从小到大',
+  `version` bigint(20) DEFAULT '0',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=266 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='自动化报告模板';
+
+
+-- qhdata_stxz_text_report.auto_template_extra definition
+
+CREATE TABLE `auto_template_extra` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `template_id` bigint(20) NOT NULL COMMENT '模板ID',
+  `version` bigint(20) NOT NULL COMMENT '模板版本号 倒序最新一条',
+  `html` longtext COLLATE utf8mb4_unicode_ci COMMENT '富文本内容 含占位符',
+  `resource_map` longtext COLLATE utf8mb4_unicode_ci COMMENT '占位符基础配置',
+  `status` tinyint(4) NOT NULL COMMENT '模板状态 1正在写入 2生效中',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `template_extra_version` (`template_id`,`version`)
+) ENGINE=InnoDB AUTO_INCREMENT=738 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='模板扩展表-储存配置';
+
+
+-- qhdata_stxz_text_report.auto_template_global_resource definition
+
+CREATE TABLE `auto_template_global_resource` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `template_id` bigint(20) DEFAULT NULL COMMENT '模板ID',
+  `version` bigint(20) DEFAULT NULL COMMENT '版本',
+  `resource` bigint(20) DEFAULT NULL COMMENT '资源HASH',
+  `resource_type` smallint(6) DEFAULT NULL COMMENT '资源类型',
+  `config` longtext COLLATE utf8mb4_unicode_ci COMMENT '资源配置',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `value` longtext COLLATE utf8mb4_unicode_ci COMMENT '资源配置值',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=642 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='模板全局资源';
+
+
+-- qhdata_stxz_text_report.auto_template_resource definition
+
+CREATE TABLE `auto_template_resource` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `template_id` bigint(20) NOT NULL COMMENT '模板ID',
+  `version` bigint(20) NOT NULL COMMENT '模板版本',
+  `resource` bigint(20) NOT NULL COMMENT '资源ID 占位符KEY',
+  `config` longtext COLLATE utf8mb4_unicode_ci COMMENT '资源配置信息',
+  `resource_type` smallint(6) DEFAULT NULL COMMENT '资源类型',
+  `module` tinyint(4) DEFAULT NULL COMMENT '模块类型',
+  `relation_id` bigint(20) DEFAULT NULL COMMENT '关联模块ID',
+  `relation_parent` bigint(20) DEFAULT NULL COMMENT '关联模块的上级ID',
+  `table_id` bigint(20) DEFAULT NULL COMMENT '资源使用的数据表ID',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `template_resource_unique_version` (`template_id`,`version`,`resource`)
+) ENGINE=InnoDB AUTO_INCREMENT=3248 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='自动化报告模板资源表 一对多';
+
+
+-- qhdata_stxz_text_report.data_option definition
+
+CREATE TABLE `data_option` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '自增ID',
+  `config` longtext COLLATE utf8mb4_unicode_ci COMMENT '数据观点配置',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `source` tinyint(4) DEFAULT NULL COMMENT '来源模块（1：敏捷分析）',
+  `source_id` bigint(20) DEFAULT NULL COMMENT '来源模块ID',
+  `static_text` longtext COLLATE utf8mb4_unicode_ci COMMENT '静态数据观点文本',
+  `time_granule` tinyint(4) DEFAULT NULL COMMENT '时间颗粒度（1：年，2：季，3：月）',
+  `option_date` longtext COLLATE utf8mb4_unicode_ci COMMENT '数据观点时间期，JSON格式',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `sub_source_id` bigint(20) DEFAULT NULL COMMENT '来源模块下的子模块ID',
+  `extra` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '模块额外信息',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_text_report_data_option_source` (`source`),
+  KEY `idx_qhdata_stxz_text_report_data_option_source_id` (`source_id`),
+  KEY `idx_qhdata_stxz_text_report_data_option_sub_source_id` (`sub_source_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1491 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据观点表';
+
+
+-- qhdata_stxz_text_report.dynamic_resource definition
+
+CREATE TABLE `dynamic_resource` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '自增ID',
+  `resource_id` bigint(20) NOT NULL COMMENT '报告资源表的ID',
+  `dynamic_condition` longtext COLLATE utf8mb4_unicode_ci COMMENT '接口入参传过来的查询条件配置',
+  `condition_hash` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '资源条件查数HASH',
+  `static_text` longtext COLLATE utf8mb4_unicode_ci COMMENT '静态数据观点文本',
+  `status` tinyint(4) DEFAULT NULL COMMENT '资源状态（0：待刷新，1：刷新中，2：刷新成功，3刷新失败）',
+  `expired_time` timestamp NULL DEFAULT NULL COMMENT '过期时间',
+  `time_granule` tinyint(4) DEFAULT NULL COMMENT '时间颗粒度（1：年，2：季，3：月）',
+  `option_date` longtext COLLATE utf8mb4_unicode_ci COMMENT '数据观点时间期，JSON格式',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_text_report_dynamic_resource_resource_id` (`resource_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=5083 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态资源数据表';
+
+
+-- qhdata_stxz_text_report.report definition
+
+CREATE TABLE `report` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `name` varchar(45) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件夹名称',
+  `parent_id` bigint(20) NOT NULL COMMENT '父级ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `priority` bigint(20) NOT NULL DEFAULT '0' COMMENT '排序值，从大到小排序',
+  `manager_id` bigint(20) NOT NULL COMMENT '管理人ID',
+  `type` tinyint(4) DEFAULT NULL COMMENT '类型 类型（1：文件夹，2：模板）',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `report_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '文本报告名称',
+  `copy_from` bigint(20) DEFAULT '0' COMMENT '复制来源',
+  `is_publish` tinyint(4) DEFAULT '0' COMMENT '是否发布（0：未发布 1：已发布）',
+  `approval_status` tinyint(4) DEFAULT '0' COMMENT '审核状态（0：未审核 1：审核中 2：审核通过 3：驳回）',
+  `report_content` longtext COLLATE utf8mb4_unicode_ci COMMENT '报告文本纯文本+资源占位符',
+  `time_granule` tinyint(4) DEFAULT NULL COMMENT '时间颗粒度（1：年，2：季，3：月）',
+  `specific_time` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '下拉框选择的具体时间（LATEST：最新数据期, XXX：其他具体数据期）',
+  `version` int(11) DEFAULT '1' COMMENT '版本号',
+  `is_generate` tinyint(4) DEFAULT '0' COMMENT '是否生成过（0：未生成，1：已生成）',
+  `dynamic_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '动态参数配置（里面保存资源占位符和资源ID的映射关系）',
+  `cover_url` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '文本报告推送封面URL',
+  `is_latest` tinyint(4) DEFAULT '0' COMMENT '报告是否配置了最新数据期（0：否  1：是）',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_text_report_report_parent_id` (`parent_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=545 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='文本报告模板表';
+
+
+-- qhdata_stxz_text_report.report_history definition
+
+CREATE TABLE `report_history` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `report_id` bigint(20) NOT NULL COMMENT '报告ID',
+  `name` varchar(45) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件夹名称',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `priority` bigint(20) NOT NULL DEFAULT '0' COMMENT '排序值，从大到小排序',
+  `manager_id` bigint(20) NOT NULL COMMENT '管理人ID',
+  `report_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '文本报告名称',
+  `report_content` longtext COLLATE utf8mb4_unicode_ci COMMENT '报告文本纯文本+资源占位符',
+  `time_granule` tinyint(4) DEFAULT NULL COMMENT '时间颗粒度（1：年，2：季，3：月）',
+  `specific_time` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '下拉框选择的具体时间（LATEST：最新数据期, XXX：其他具体数据期）',
+  `copy_from` bigint(20) DEFAULT '0' COMMENT '复制来源',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `version` int(11) DEFAULT NULL COMMENT '版本号',
+  `dynamic_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '动态参数配置（里面保存资源占位符和资源ID的映射关系）',
+  `cover_url` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '文本报告推送封面地址',
+  `is_latest` tinyint(4) DEFAULT NULL COMMENT '是否设置了最新数据期（0：否 1：是）',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_text_report_report_history_report_id` (`report_id`),
+  KEY `idx_qhdata_stxz_text_report_report_history_version` (`version`)
+) ENGINE=InnoDB AUTO_INCREMENT=238 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='文本报告历史';
+
+
+-- qhdata_stxz_text_report.report_resource definition
+
+CREATE TABLE `report_resource` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '自增ID',
+  `report_id` bigint(20) DEFAULT NULL COMMENT '报告ID',
+  `resource_id` bigint(20) DEFAULT NULL COMMENT '原始资源ID，如果是数据观点,，这里就是数据观点表ID，如果是其他资源，这里就是其他资源表的ID',
+  `resource_data` longtext COLLATE utf8mb4_unicode_ci COMMENT '资源数据',
+  `is_dynamic` tinyint(4) DEFAULT NULL COMMENT '是否是动态资源（0：否，1：是）',
+  `copy_from` bigint(20) DEFAULT '0' COMMENT '复制来源',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `version` int(11) DEFAULT '1' COMMENT '版本号',
+  `resource_type` tinyint(4) DEFAULT NULL COMMENT '资源类型（1：数据观点，2：动态参数，3：图表）',
+  `static_data` longtext COLLATE utf8mb4_unicode_ci COMMENT '静态数据',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_text_report_report_resource_report_id` (`report_id`),
+  KEY `idx_qhdata_stxz_text_report_report_resource_resource_id` (`resource_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2437 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报告资源表';
+
+
+-- qhdata_stxz_text_report.report_resource_history definition
+
+CREATE TABLE `report_resource_history` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '自增ID',
+  `report_id` bigint(20) DEFAULT NULL COMMENT '报告ID',
+  `resource_id` bigint(20) DEFAULT NULL COMMENT '原始资源ID，如果是数据观点,，这里就是数据观点表ID，如果是其他资源，这里就是其他资源表的ID',
+  `resource_data` longtext COLLATE utf8mb4_unicode_ci COMMENT '资源数据',
+  `is_dynamic` tinyint(4) DEFAULT NULL COMMENT '是否是动态资源（0：否，1：是）',
+  `copy_from` bigint(20) DEFAULT '0' COMMENT '复制来源',
+  `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `version` int(11) DEFAULT NULL COMMENT '版本号',
+  `resource_type` tinyint(4) DEFAULT NULL COMMENT '资源类型（1：文本报告，2：动态参数，3：图表）',
+  `report_resource_id` bigint(20) DEFAULT NULL COMMENT '报告资源表ID',
+  `static_data` longtext COLLATE utf8mb4_unicode_ci COMMENT '静态数据',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_text_report_report_resource_history_version` (`version`),
+  KEY `idx_qhdata_stxz_text_report_report_resource_history_report_id` (`report_id`),
+  KEY `idx_report_resource_history_idx_qhdata_stxz_text_report_r_57c3b0` (`report_resource_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1841 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报告资源表';
+
+
+-- qhdata_stxz_text_report.report_share definition
+
+CREATE TABLE `report_share` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `report_id` bigint(20) NOT NULL COMMENT '模板ID',
+  `user_id` bigint(20) NOT NULL COMMENT '用户ID',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
+  `parent_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '父亲ID',
+  PRIMARY KEY (`id`),
+  KEY `idx_qhdata_stxz_text_report_report_share_parent_id` (`parent_id`),
+  KEY `idx_qhdata_stxz_text_report_report_share_report_id` (`report_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

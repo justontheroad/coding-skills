@@ -1,0 +1,716 @@
+编写 前海一体化 CRUD skill。
+参考 stxz-infrastructure-content 项目的代码规范，生成 CRUD 代码。
+技能需要提示用户输入一张或多张数据表，用数据表生成对应的 CRUD 代码。
+当用户输入多张数据表，需要甄别表中的关联字段，并生成对应的关联查询代码。例如， user 表的id，user_info 表的 user_id 为关联字段；infrastructure_collection_label_relation 表的 collection_id 与 infrastructure_collection_label 表的 id。
+
+分层规范如下：
+1. 基础设施层 infrastructure；CRUD 代码不涉及基础设施层，这里只作为分层规范的参考
+    a. 基础类 Base - 抽象类
+例如BaseEntity、DataEntity、BaseRepository、BaseService
+    b. 配置 configurations
+redis、nacos等
+    c. 处理程序 Handlers
+例如放全局异常之类
+    d. 过滤器 Filters
+    e. 组件 Components
+    f. 工具集 Utility
+    g. 远程服务 Remote —— 可以规划到 Common 代码仓库中
+FeignClient，文件名以 ServiceClient 结尾
+2. 资源层 resource
+    a. 具体的资源访问，RESTful 接口服务
+3. 调度任务层 schedule；CRUD 代码不涉及基础设施层，这里只作为分层规范的参考
+    a. 与资源层类似，用于管理定时任务
+4. 应用服务层 application
+    a. 应用服务，聚合一个或多个服务层能力
+    b. 可以处理简单的逻辑、规则、判断、数据转换，跟复杂逻辑、复杂规则、业务强相关的功能需要在 Domain/Service 中实现
+    c. 数据库事务，使用 @DSTransactional @Transactional 注解
+不同项目的应用服务可能存在差异，需要使用接口定义，以备后续更换实现
+5. 领域层 domain
+    a. 服务/业务层 service
+        i. 业务逻辑，数据保存调用持久层完成该操作
+        ii. 不能出现数据相关的操作，例如构造查询条件
+        iii. @Service 注解
+        iv. 核心业务逻辑封装到 MainService 中，组合多个简单 Service 以完成复杂的业务功能
+        v. 领域内的 service 非常稳定，不需要使用接口定义，直接编写实现
+    b. 持久层 repository
+        i. CRUD 逻辑，调用数据访问层完成该操作
+        ii. 复杂查询实现，Wrapper 为 条件构造器在该层使用
+        iii. 对 Service 层暴露可控的 CRUD 方法
+BaseRepository 抽象类，暴露常规的 CRUD 操作，减少重复代码编写
+        iv. @Component 注解
+    c. 数据访问层 mapper
+        i. CRUD 接口
+    d. 实体层 entity
+        i. 设置表名、字段说明
+        ii. @Data 注解
+    e. 数据传输层 dto
+        i. 当 Entity 无法满足输出时，可以使用 DTO 继承实体并扩展，或更新
+        ii. 当 Entity 无法满足输入时，可以使用 DTO 继承实体并扩展，或更新
+        iii. query 用于查询数据
+
+domain 层参考代码如下：
+
+domain/service 层：
+
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.ListUtil;
+import cn.qhdata.stxz.infrastructure.content.domain.collection.entity.CollectionLabel;
+import cn.qhdata.stxz.infrastructure.content.domain.collection.repository.CollectionLabelRepository;
+import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+/**
+ * 内容收藏标签服务
+ */
+@AllArgsConstructor
+@Service
+public class CollectionLabelService {
+
+    private CollectionLabelRepository collectionLabelRepository;
+
+    /**
+     * 根据用户id获取列表
+     *
+     * @param userId 用户id
+     * @param ids 标签id列表，可以为null，即查询该用户的标签
+     * @return 标签列表
+     */
+    public List<CollectionLabel> getListByUserId(Long userId, List<Long> ids) {
+        return collectionLabelRepository.selectListByUserId(userId, ids);
+    }
+
+    /**
+     * 获取标签列表
+     *
+     * @param ids 标签id列表
+     * @return 标签列表
+     */
+    public List<CollectionLabel> getListByIds(List<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return ListUtil.empty();
+        }
+        return collectionLabelRepository.selectBatchIds(ids);
+    }
+
+    /**
+     * 保存收藏标签
+     *
+     * @param entity 实体
+     * @return 自增id
+     */
+    public Long saveCollectionLabelForUser(CollectionLabel entity) {
+        // 检查该用户是否有同名的收藏标签
+        CollectionLabel collectionLabel = collectionLabelRepository.selectByNameAndUserId(entity.getLabelName(), entity.getUserId());
+        if (null != collectionLabel) {
+            return collectionLabel.getId();
+        }
+        // 添加收藏标签
+        if (0 < collectionLabelRepository.insert(entity)) {
+            return entity.getId();
+        }
+        return 0L;
+    }
+}
+
+domain/repository 层：
+
+import cn.hutool.core.collection.CollUtil;
+import cn.qhdata.stxz.common.domain.base.BaseRepository;
+import cn.qhdata.stxz.infrastructure.content.domain.collection.entity.CollectionLabel;
+import cn.qhdata.stxz.infrastructure.content.domain.collection.mapper.CollectionLabelMapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+/**
+ * 内容收藏标签
+ */
+@Repository
+public class CollectionLabelRepository extends BaseRepository<CollectionLabel, CollectionLabelMapper> {
+    public List<CollectionLabel> selectListByUserId(Long userId, List<Long> ids) {
+        LambdaQueryWrapper<CollectionLabel> queryWrapper = queryWrapper();
+        queryWrapper.in(!CollUtil.isEmpty(ids), CollectionLabel::getId, ids);
+        queryWrapper.eq(CollectionLabel::getUserId, userId);
+        // queryWrapper.orderByDesc(CollectionLabel::getId);
+        return mapper.selectList(queryWrapper);
+    }
+
+    public CollectionLabel selectByNameAndUserId(String name, Long userId) {
+        LambdaQueryWrapper<CollectionLabel> queryWrapper = queryWrapper();
+        queryWrapper.eq(null != name && !name.isEmpty(), CollectionLabel::getLabelName, name);
+        queryWrapper.eq(CollectionLabel::getUserId, userId);
+        queryWrapper.orderByDesc(CollectionLabel::getId);
+        List<CollectionLabel> list = mapper.selectList(queryWrapper);
+        return 0 < list.size() ? list.get(0) : null;
+    }
+}
+
+domain/mapper 层：
+
+import cn.qhdata.stxz.common.domain.base.CommonMapper;
+import cn.qhdata.stxz.infrastructure.content.domain.collection.entity.CollectionLabel;
+
+public interface CollectionLabelMapper extends CommonMapper<CollectionLabel> {
+}
+
+
+domain/entity 层：
+import cn.qhdata.stxz.common.domain.base.DataEntity;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import org.hibernate.validator.constraints.Length;
+
+import javax.validation.constraints.NotBlank;
+
+/**
+ * 内容收藏标签
+ */
+@EqualsAndHashCode(callSuper = true)
+@Data
+@TableName(value = "infrastructure_collection_label")
+public class CollectionLabel extends DataEntity {
+    /**
+     * 用户id
+     */
+    // @NotNull(message = "用户id必填")
+    private Long userId;
+
+    /**
+     * 标签名称
+     */
+    @NotBlank(message = "标签名称必填")
+    @Length(min = 1, max = 10, message = "标签名称长度必须在1到10位之间")
+    private String labelName;
+}
+
+application 层参考代码如下：
+
+application 层接口：
+
+import cn.hutool.core.lang.tree.Tree;
+import cn.qhdata.stxz.common.web.components.page.TableDataInfo;
+import cn.qhdata.stxz.infrastructure.content.domain.collection.dto.*;
+import cn.qhdata.stxz.infrastructure.content.domain.collection.entity.CollectionLabel;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 收藏/文件夹服务
+ */
+public interface ICollectionAndContentApplicationService {
+    
+    /**
+     * 添加文件夹
+     *
+     * @param dto 收藏文件夹dto
+     * @return 自增id
+     */
+    Long addFolder(FolderOfCollectionDTO dto);
+
+    /**
+     * 删除文件夹/收藏
+     *
+     * @param dto 公共删除dto
+     * @return 受影响的行数
+     */
+    Integer delete(CommonRemoveForUserDTO dto);
+
+    /**
+     * 使用推送id删除收藏
+     *
+     * @param dto 公共删除dto
+     * @return 受影响的行数
+     */
+    Integer deleteFromPush(CommonRemoveForUserDTO dto);
+
+    /**
+     * 获取文件夹树
+     *
+     * @param query 收藏查询
+     * @return 文件夹列表
+     */
+    List<Tree<Long>> getFolderTree(CollectionQuery query);
+
+    /**
+     * 保存收藏标签
+     *
+     * @param dto 收藏标签dto
+     * @return 自增id
+     */
+    Long saveCollectionLabel(CollectionLabelDTO dto);
+
+    /**
+     * 获取收藏标签列表
+     *
+     * @param query 标签查询
+     * @return 标签列表
+     */
+    List<CollectionLabel> getCollectionLabel(CollectionLabelQuery query);
+
+    /**
+     * 获取收藏树
+     *
+     * @param query 查询
+     * @return 收藏夹
+     */
+    List<Tree<Long>> getCollectionTree(CollectionUserQuery query);
+
+    /**
+     * 获取收藏子集
+     *
+     * @param query 查询
+     * @return 收藏分页表
+     */
+    TableDataInfo getCollectionChildren(CollectionUserQuery query);
+
+    /**
+     * 是否有子集
+     *
+     * @param query 查询
+     * @return 是否有子集
+     */
+    Boolean hasChildren(CollectionUserQuery query);
+
+    /**
+     * 收藏子集的查询条件
+     *
+     * @param query 查询
+     * @return 条件
+     */
+    Map<String, Object> conditionForCollectionChildren(CollectionUserQuery query);
+
+    /**
+     * 搜索收藏
+     *
+     * @param query 查询
+     * @return 收藏DTO列表
+     */
+    @Deprecated
+    List<CollectionDTO> searchCollections(CollectionUserQuery query);
+
+    /**
+     * 搜索收藏
+     *
+     * @param query 查询
+     * @return 收藏DTO列表
+     */
+    TableDataInfo searchCollectionsWithPaging(CollectionUserQuery query);
+
+    /**
+     * 添加收藏
+     *
+     * @param dto 收藏dto
+     * @return 自增id
+     */
+    Long addCollection(CollectionEditDTO dto);
+
+    /**
+     * 推送添加到收藏
+     *
+     * @param dto 推送添加到收藏dto
+     * @return 自增id
+     */
+    Long addCollectionFromPush(CollectionFromPushDTO dto);
+
+    /**
+     * 修改收藏名称
+     *
+     * @param dto 收藏名称修改dto
+     * @return 受影响的行数
+     */
+    Integer modifyCollectionName(CollectionNameEditDTO dto);
+
+    /**
+     * 移动文件夹/收藏
+     *
+     * @param dto 收藏移动dto
+     * @return 受影响的行数
+     */
+    Integer moveCollection(CollectionMoveDTO dto);
+
+    /**
+     * 移动文件夹
+     *
+     * @param dto 收藏移动dto
+     * @return 受影响的行数
+     */
+    Integer moveFolder(CollectionMoveDTO dto);
+
+    /**
+     * 移动文件夹-第二版
+     *
+     * @param dto 收藏移动dto
+     * @return 受影响的行数
+     */
+    Integer moveFolder(CollectionMoveV2DTO dto);
+
+    /**
+     * 移动到文件夹
+     *
+     * @param dto 收藏移动dto
+     * @return 受影响的行数
+     */
+    Integer collectionMoveToFolder(CollectionMoveDTO dto);
+
+    /**
+     * 推送内容已经被收藏
+     *
+     * @param pushContentIds 推送内容id列表
+     * @param userId         用户id
+     * @return 推送内容id与被收藏状态
+     */
+    Map<Long, Boolean> pushContentsHasBeenCollection(List<Long> pushContentIds, Long userId);
+
+     /**
+     * 收藏文件夹使用信息
+     *
+     * @param userId 用户id
+     * @return 收藏文件夹的id
+     */
+     Long getUsedFolder(Long userId);
+
+    /**
+     * 修复收藏标签id
+     */
+    void repairCollectionLabelIds();
+}
+
+application/impl 接口实现参考代码如下：
+
+import cn.hutool.core.lang.tree.Tree;
+import cn.qhdata.stxz.common.api.permission.contracts.DefaultReturnEntity;
+import cn.qhdata.stxz.common.api.permission.contracts.ICheckHorizontalByEntityUserId;
+import cn.qhdata.stxz.common.domain.base.BaseEntity;
+import cn.qhdata.stxz.common.web.components.page.TableDataInfo;
+import cn.qhdata.stxz.infrastructure.content.application.service.ICollectionAndContentApplicationService;
+import cn.qhdata.stxz.infrastructure.content.domain.collection.dto.*;
+import cn.qhdata.stxz.infrastructure.content.domain.collection.entity.Collection;
+import cn.qhdata.stxz.infrastructure.content.domain.collection.entity.CollectionLabel;
+import cn.qhdata.stxz.infrastructure.content.domain.collection.entity.UsedCollectionFolder;
+import cn.qhdata.stxz.infrastructure.content.domain.collection.service.CollectionLabelService;
+import cn.qhdata.stxz.infrastructure.content.domain.collection.service.CollectionMainService;
+import cn.qhdata.stxz.infrastructure.content.domain.collection.service.CollectionService;
+import com.baomidou.dynamic.datasource.annotation.DSTransactional;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Primary;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+
+/**
+ * 收藏/文件夹服务实现类
+ */
+@AllArgsConstructor
+@Slf4j
+@Primary
+@Service
+public class CollectionAndContentApplicationServiceImpl implements ICollectionAndContentApplicationService, ICheckHorizontalByEntityUserId {
+
+    /**
+     * 收藏/文件夹服务
+     */
+    private CollectionMainService collectionMainService;
+
+    /**
+     * 收藏服务
+     */
+    private CollectionService collectionService;
+
+    /**
+     * 收藏标签服务
+     */
+    private CollectionLabelService collectionLabelService;
+
+    @DSTransactional
+    @Override
+    public Long addFolder(FolderOfCollectionDTO dto) {
+        return collectionService.addFolder(dto);
+    }
+
+    @DSTransactional
+    @Override
+    public Integer delete(CommonRemoveForUserDTO dto) {
+        return collectionMainService.delete(dto);
+    }
+
+    @DSTransactional
+    @Override
+    public Integer deleteFromPush(CommonRemoveForUserDTO dto) {
+        return collectionMainService.deleteFromPush(dto);
+    }
+
+    @Override
+    public List<Tree<Long>> getFolderTree(CollectionQuery query) {
+        return collectionMainService.getFolderTree(query);
+    }
+
+    @DSTransactional
+    @Override
+    public Long saveCollectionLabel(CollectionLabelDTO dto) {
+        return collectionLabelService.saveCollectionLabelForUser(dto);
+    }
+
+    @Override
+    public List<CollectionLabel> getCollectionLabel(CollectionLabelQuery query) {
+        return collectionLabelService.getListByUserId(query.getUserId(), null);
+    }
+
+    @Override
+    public List<Tree<Long>> getCollectionTree(CollectionUserQuery query) {
+        return collectionMainService.getCollectionTree(query);
+    }
+
+    @Override
+    public TableDataInfo getCollectionChildren(CollectionUserQuery query) {
+        return collectionMainService.getCollectionChildren(query);
+    }
+
+    @Override
+    public Boolean hasChildren(CollectionUserQuery query) {
+        return collectionMainService.hasChildren(query);
+    }
+
+    @Override
+    public Map<String, Object> conditionForCollectionChildren(CollectionUserQuery query) {
+        return collectionMainService.conditionForCollectionChildren(query);
+    }
+
+    @Override
+    public List<CollectionDTO> searchCollections(CollectionUserQuery query) {
+        return collectionMainService.searchCollections(query);
+    }
+
+    @Override
+    public TableDataInfo searchCollectionsWithPaging(CollectionUserQuery query) {
+        return collectionMainService.searchCollectionsWithPaging(query);
+    }
+
+    @DSTransactional
+    @Override
+    public Long addCollection(CollectionEditDTO dto) {
+        return collectionMainService.addCollection(dto);
+    }
+
+    @Override
+    public Long addCollectionFromPush(CollectionFromPushDTO dto) {
+        return collectionMainService.addCollectionFromPush(dto);
+    }
+
+    @Override
+    public Integer modifyCollectionName(CollectionNameEditDTO dto) {
+        return collectionMainService.modifyCollectionName(dto);
+    }
+
+    @DSTransactional
+    @Override
+    public Integer moveCollection(CollectionMoveDTO dto) {
+        return collectionMainService.moveCollection(dto);
+    }
+
+    @DSTransactional
+    @Override
+    public Integer moveFolder(CollectionMoveDTO dto) {
+        return collectionMainService.moveFolder(dto);
+    }
+
+    @DSTransactional
+    @Override
+    public Integer moveFolder(CollectionMoveV2DTO dto) {
+        return collectionMainService.moveFolder(dto);
+    }
+
+    @DSTransactional
+    @Override
+    public Integer collectionMoveToFolder(CollectionMoveDTO dto) {
+        return collectionMainService.collectionMoveToFolder(dto);
+    }
+
+    @Override
+    public Map<Long, Boolean> pushContentsHasBeenCollection(List<Long> pushContentIds, Long userId) {
+        return collectionMainService.pushContentsHasBeenCollection(pushContentIds, userId);
+    }
+
+    @Override
+    public Long getUsedFolder(Long userId) {
+        UsedCollectionFolder info = collectionService.getUsageInfo(userId);
+        return null != info ? info.getCollectionId() : CollectionService.ROOT_COLLECTION_ID;
+    }
+
+    @Override
+    public void repairCollectionLabelIds() {
+        collectionMainService.repairCollectionLabelIds();
+    }
+
+    @Override
+    public BaseEntity selectEntity4Horizontal(Long id, Class<?> clazz) {
+        if (clazz == Collection.class) {
+            return selectEntity4Horizontal(id);
+        }
+
+        return new DefaultReturnEntity();
+    }
+
+    /**
+     * 获取收藏/文件夹实体
+     *
+     * @param id 收藏/文件夹id
+     * @return 收藏/文件夹实体
+     */
+    private Collection selectEntity4Horizontal(Long id) {
+        if (id.equals(0L)) {
+            // 0是每个人的父级目录
+            Collection collection = new Collection();
+            collection.setId(id);
+            collection.setUserId(0L);
+            return collection;
+        }
+        return collectionService.selectEntity4Horizontal(id);
+    }
+}
+
+resource 层参考代码如下：
+1、特殊说明，当接口需要传递userId参数时，参考以下代码，构建继承了IUser 或 IUserInfo 接口的 query/dto 类，并通过 @SecurelyAttachUserInfo 注解使用 userId 参数注入。
+2、增/删/改接口需要使用 @BusinessLog 注解实现业务日志采集和上报；@MonitorException 用于上报异常告警；@CheckHorizontal 用于检查水平越权，增/删/改/查均需要检查，防止水平越权攻击
+
+
+/**
+ * 收藏/文件夹服务实现类
+ */
+@AllArgsConstructor
+@RestController
+@RequestMapping("/api/collections")
+public class CollectionsResource extends WebBaseResource {
+
+	/**
+	 * 收藏与内容应用服务
+	 */
+	private final ICollectionAndContentApplicationService collectionAndContentApplicationService;
+
+	@BusinessLog(
+            module = ModulesEnum.OTHER,
+            method = RequestMethod.POST,
+            behavior = "add",
+            parser = LogParserEnum.TEMPLATE,
+            inParameterType = LogParameterTypeEnum.COMPLEX,
+            template = "添加收藏文件夹，父亲id：%parentId%，文件夹名称：%name%，用户：%userRealName%。",
+            interfaceMethod = "/api/collections/add-folder",
+            inFieldNames = {"parentId", "name", "userRealName"},
+            inParameterName = "dto"
+    )
+    @CheckHorizontal(
+            idSource = @IdSource(idField = "dto.parentId"),
+            entityClass = Collection.class,
+            byEntityUserId = true,
+            checkService = ICollectionAndContentApplicationService.class
+    )
+    @SecurelyAttachUserInfo
+    @MonitorException
+    @PostMapping("/add-folder")
+    public CommonResult<Long> addFolder(@Validated @RequestBody FolderOfCollectionDTO dto) {
+        return success(collectionAndContentApplicationService.addFolder(dto));
+    }
+
+    @BusinessLog(
+            module = ModulesEnum.OTHER,
+            method = RequestMethod.POST,
+            behavior = "delete",
+            parser = LogParserEnum.TEMPLATE,
+            inParameterType = LogParameterTypeEnum.COMPLEX,
+            template = "删除收藏/收藏文件夹，id：%id%，用户id：%userId%。",
+            interfaceMethod = "/api/collections/delete",
+            inFieldNames = {"id", "userId"},
+            inParameterName = "dto"
+    )
+    @CheckHorizontal(
+            idSource = @IdSource(idField = "dto.id"),
+            entityClass = Collection.class,
+            byEntityUserId = true,
+            checkService = ICollectionAndContentApplicationService.class
+    )
+    @SecurelyAttachUserInfo
+    @ApiMonitor(
+            thresholds = {
+                    @ResponseThreshold(severity = AlertLevelEnum.LOW, value = 0.1),
+                    @ResponseThreshold(severity = AlertLevelEnum.HIGH, value = 0.2)
+            }
+    )
+    @MonitorException
+    @PostMapping("/delete")
+    public CommonResult<Integer> delete(@Validated @RequestBody CommonRemoveForUserDTO dto) {
+        return success(collectionAndContentApplicationService.delete(dto));
+    }
+
+	@BusinessLog(
+            module = ModulesEnum.OTHER,
+            method = RequestMethod.POST,
+            behavior = "add",
+            parser = LogParserEnum.TEMPLATE,
+            inParameterType = LogParameterTypeEnum.COMPLEX,
+            template = "收藏推送，推送id：%pushContentId%，收藏名称：%name%，标签id：%labelIds%，用户：%userRealName%。",
+            interfaceMethod = "/api/collections/add-from-push",
+            inFieldNames = {"pushContentId", "name", "labelIds", "userRealName"},
+            inParameterName = "dto"
+    )
+    @SecurelyAttachUserInfo
+    @ApiMonitor(
+            thresholds = {
+                    @ResponseThreshold(severity = AlertLevelEnum.LOW, value = 0.1),
+                    @ResponseThreshold(severity = AlertLevelEnum.HIGH, value = 0.2)
+            }
+    )
+    @CheckHorizontal(
+            idSource = @IdSource(idField = "dto.parentId"),
+            entityClass = Collection.class,
+            byEntityUserId = true,
+            checkService = ICollectionAndContentApplicationService.class
+    )
+    @MonitorException
+    @PostMapping("/add-from-push")
+    public CommonResult<Long> saveCollectionFromPush(@Validated @RequestBody CollectionFromPushDTO dto) {
+        return success(collectionAndContentApplicationService.addCollectionFromPush(dto));
+    }
+
+        @BusinessLog(
+            module = ModulesEnum.OTHER,
+            method = RequestMethod.POST,
+            behavior = "update",
+            parser = LogParserEnum.TEMPLATE,
+            inParameterType = LogParameterTypeEnum.COMPLEX,
+            template = "修改收藏文件夹名称，收藏文件夹id：%id%，名称：%name%，用户id：%userId%。",
+            interfaceMethod = "/api/collections/modify-name",
+            inFieldNames = {"id", "name", "userId"},
+            inParameterName = "dto"
+    )
+    @CheckHorizontal(
+            idSource = @IdSource(idField = "dto.id"),
+            entityClass = Collection.class,
+            byEntityUserId = true,
+            checkService = ICollectionAndContentApplicationService.class
+    )
+    @SecurelyAttachUserInfo
+    @MonitorException
+    @PostMapping("/modify-name")
+    public CommonResult<Integer> modifyName(@Validated @RequestBody CollectionNameEditDTO dto) {
+        return success(collectionAndContentApplicationService.modifyCollectionName(dto));
+    }
+
+	/**
+     * 获取已使用的收藏夹
+     *
+     * @param query 查询参数
+     * @return 已使用的收藏夹id
+     */
+	@SecurelyAttachUserInfo
+    @MonitorException
+    @GetMapping("/get-used-folder")
+    public CommonResult<Long> getUsedFolder(CollectionUserQuery query) {
+        return success(collectionAndContentApplicationService.getUsedFolder(query.getUserId()));
+    }
+}
+
