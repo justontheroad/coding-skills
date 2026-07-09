@@ -1,0 +1,4265 @@
+-- 切换模式
+SET SCHEMA 'qhdata_stxz_agile_analysis';
+
+-- 1. analysis_default_modules
+CREATE TABLE analysis_default_modules (
+  id BIGSERIAL PRIMARY KEY,
+  type INT NOT NULL,
+  shape INT NOT NULL,
+  analysis_directories_objs_id BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_analysis_default_modules_idx_qhdata_stxz_agile_analys_924b22 ON analysis_default_modules (analysis_directories_objs_id);
+
+-- 2. analysis_directories_objs
+
+COMMENT ON TABLE analysis_default_modules IS '敏捷分析-模块的默认图形';
+COMMENT ON COLUMN analysis_default_modules.analysis_directories_objs_id IS '分析稿ID';
+COMMENT ON COLUMN analysis_default_modules.created_at IS '创建时间';
+COMMENT ON COLUMN analysis_default_modules.shape IS '图表类型，不同的模块类型（TYPE字段），会有不同的图表类型';
+COMMENT ON COLUMN analysis_default_modules.type IS '方法类型，1：趋势分析、2：结构分析、3：个体分析、4：空间分布分析';
+COMMENT ON COLUMN analysis_default_modules.updated_at IS '更新时间';
+
+CREATE TABLE analysis_directories_objs (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(180) NOT NULL,
+  type SMALLINT DEFAULT NULL,
+  parent_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  is_shared INT NOT NULL DEFAULT 0,
+  priority BIGINT NOT NULL DEFAULT 0,
+  status SMALLINT DEFAULT 1,
+  template_config TEXT,
+  using_at SMALLINT DEFAULT 1,
+  old_id BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_analysis_directories_objs_idx_qhdata_stxz_agile_analy_4f6411 ON analysis_directories_objs (parent_id);
+
+-- 3. analysis_index_systems
+
+COMMENT ON TABLE analysis_directories_objs IS '敏捷分析-文件夹和模板表';
+COMMENT ON COLUMN analysis_directories_objs.created_at IS '创建时间';
+COMMENT ON COLUMN analysis_directories_objs.deleted_at IS '删除时间';
+COMMENT ON COLUMN analysis_directories_objs.is_shared IS '是否共享，0：否、1：是';
+COMMENT ON COLUMN analysis_directories_objs.name IS '文件夹名称、模板名称';
+COMMENT ON COLUMN analysis_directories_objs.parent_id IS '父级文件夹ID';
+COMMENT ON COLUMN analysis_directories_objs.priority IS '排序值，从小到大排序';
+COMMENT ON COLUMN analysis_directories_objs.status IS '状态（1：正常）';
+COMMENT ON COLUMN analysis_directories_objs.template_config IS '分析稿配置';
+COMMENT ON COLUMN analysis_directories_objs.type IS '类型（1：文件夹，2：模板）';
+COMMENT ON COLUMN analysis_directories_objs.updated_at IS '更新时间';
+COMMENT ON COLUMN analysis_directories_objs.user_id IS '用户ID';
+COMMENT ON COLUMN analysis_directories_objs.using_at IS '使用于，1：普通分析稿、2：过程稿、3：动态收藏';
+
+CREATE TABLE analysis_index_systems (
+  id BIGSERIAL PRIMARY KEY,
+  index_system_id BIGINT NOT NULL,
+  analysis_directories_objs_id BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  is_default SMALLINT NOT NULL DEFAULT 0
+);
+
+CREATE INDEX idx_analysis_index_systems_idx_qhdata_stxz_agile_analysis_a2de10 ON analysis_index_systems (analysis_directories_objs_id);
+
+-- 4. analysis_indexes
+
+COMMENT ON TABLE analysis_index_systems IS '敏捷分析-模板依赖的指标体系';
+COMMENT ON COLUMN analysis_index_systems.created_at IS '创建时间';
+COMMENT ON COLUMN analysis_index_systems.index_system_id IS '指标体系ID';
+COMMENT ON COLUMN analysis_index_systems.is_default IS '是否默认指标库（敏捷分析单独库）： 0，否；1，是；';
+COMMENT ON COLUMN analysis_index_systems.updated_at IS '更新时间';
+
+CREATE TABLE analysis_indexes (
+  id BIGSERIAL PRIMARY KEY,
+  index_id BIGINT NOT NULL,
+  index_type INT NOT NULL,
+  using_at INT NOT NULL DEFAULT 1,
+  page_config TEXT,
+  analysis_directories_objs_id BIGINT NOT NULL,
+  status SMALLINT NOT NULL DEFAULT 1,
+  user_id BIGINT NOT NULL,
+  override_page_config TEXT,
+  is_changed INT NOT NULL DEFAULT 0,
+  module_updated SMALLINT DEFAULT 0,
+  old_id BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  custom_id BIGINT DEFAULT 0,
+  default_area VARCHAR(255) DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_agile_analysis_analysis_indexes_index_id ON analysis_indexes (index_id);
+
+-- 5. analysis_indexes_override_page_configs
+
+COMMENT ON TABLE analysis_indexes IS '敏捷分析-模块所使用的指标';
+COMMENT ON COLUMN analysis_indexes.analysis_directories_objs_id IS '模板ID';
+COMMENT ON COLUMN analysis_indexes.created_at IS '创建时间';
+COMMENT ON COLUMN analysis_indexes.custom_id IS '指标自定义配置id';
+COMMENT ON COLUMN analysis_indexes.default_area IS '默认分析地区，json格式';
+COMMENT ON COLUMN analysis_indexes.deleted_at IS '删除时间';
+COMMENT ON COLUMN analysis_indexes.index_id IS '指标ID';
+COMMENT ON COLUMN analysis_indexes.index_type IS '指标类型，冗余字段，1：明细、2：宏观、3：派生、4：二次派生';
+COMMENT ON COLUMN analysis_indexes.is_changed IS '指标是否被修改  0：未修改  1：已修改';
+COMMENT ON COLUMN analysis_indexes.override_page_config IS '可覆盖的简易页面配置（目前仅存放全局配置、对比），JSON格式';
+COMMENT ON COLUMN analysis_indexes.page_config IS '页面配置';
+COMMENT ON COLUMN analysis_indexes.status IS '状态，1：正常、2：未扫描表字段';
+COMMENT ON COLUMN analysis_indexes.updated_at IS '更新时间';
+COMMENT ON COLUMN analysis_indexes.user_id IS '用户ID';
+COMMENT ON COLUMN analysis_indexes.using_at IS '使用于，1：普通分析稿、2：过程稿、3：动态收藏';
+
+CREATE TABLE analysis_indexes_override_page_configs (
+  id BIGSERIAL PRIMARY KEY,
+  object_id BIGINT NOT NULL,
+  object_type SMALLINT NOT NULL,
+  override_page_config TEXT,
+  analysis_indexes_id BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 6. analysis_modules
+
+COMMENT ON COLUMN analysis_indexes_override_page_configs.override_page_config IS '可覆盖的简易页面配置（目前仅存放全局配置、对比），JSON格式';
+
+CREATE TABLE analysis_modules (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(45) NOT NULL,
+  type INT NOT NULL,
+  is_changed INT NOT NULL DEFAULT 0,
+  using_at INT NOT NULL DEFAULT 1,
+  is_original INT NOT NULL DEFAULT 0,
+  cal_method INT NOT NULL DEFAULT 1,
+  status INT NOT NULL DEFAULT 1,
+  analysis_modules_indexes_id BIGINT NOT NULL,
+  module_config TEXT,
+  index_id BIGINT NOT NULL,
+  show_config TEXT,
+  user_id BIGINT NOT NULL,
+  analysis_directories_objs_id BIGINT DEFAULT NULL,
+  occur_period_field VARCHAR(50) DEFAULT NULL,
+  old_module_id BIGINT DEFAULT NULL,
+  is_dynamic_collected INT DEFAULT 0,
+  old_id BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  is_show_label INT DEFAULT NULL
+);
+
+-- 7. analysis_modules_show_configs
+
+COMMENT ON TABLE analysis_modules IS '模板表';
+COMMENT ON COLUMN analysis_modules.analysis_directories_objs_id IS '冗余字段，分析稿ID';
+COMMENT ON COLUMN analysis_modules.cal_method IS '统计方法，1：跟随指标配置、2：求和、3：平均、4：计数、5：去重计数';
+COMMENT ON COLUMN analysis_modules.created_at IS '创建时间';
+COMMENT ON COLUMN analysis_modules.deleted_at IS '删除时间';
+COMMENT ON COLUMN analysis_modules.index_id IS '冗余字段，指标ID';
+COMMENT ON COLUMN analysis_modules.is_changed IS '是否编辑过？用在修改分析方法时，判断是否需要替换图表';
+COMMENT ON COLUMN analysis_modules.is_original IS '是否为原始图表（非手动添加），0：否、1：是';
+COMMENT ON COLUMN analysis_modules.is_show_label IS '是否显示数据标签：1显示 0不显示';
+COMMENT ON COLUMN analysis_modules.module_config IS '图表配置（弹框），JSON格式，用于配置弹窗的内容，控制计算等';
+COMMENT ON COLUMN analysis_modules.name IS '模块名';
+COMMENT ON COLUMN analysis_modules.occur_period_field IS '时间期字段';
+COMMENT ON COLUMN analysis_modules.show_config IS '展示配置，JSON格式，用于自定义当前图表展示的形式';
+COMMENT ON COLUMN analysis_modules.status IS '状态，除了1以外其它状态都为异常状态，具体含义从枚举类STATUS查看：1：正常、2：所属指标被删除、3：缺少时间期字段、20-39：趋势分析错误、40-59：结构分析错误、60-79：个体分析错误、80-99：空间分析错误；';
+COMMENT ON COLUMN analysis_modules.type IS '模块类型，1：趋势分析、2：结构分析、3：个体分析、4：空间分布分析、5：制图制表';
+COMMENT ON COLUMN analysis_modules.updated_at IS '更新时间';
+COMMENT ON COLUMN analysis_modules.user_id IS '用户ID';
+COMMENT ON COLUMN analysis_modules.using_at IS '使用于，1：普通类型、2：过程稿、3：动态收藏';
+
+CREATE TABLE analysis_modules_show_configs (
+  id BIGSERIAL PRIMARY KEY,
+  object_id BIGINT NOT NULL,
+  object_type SMALLINT NOT NULL,
+  show_config TEXT,
+  analysis_modules_id BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_analysis_modules_show_configs_idx_qhdata_stxz_agile_a_19a7d4 ON analysis_modules_show_configs (analysis_modules_id);
+
+-- 8. analysis_override_configs
+
+COMMENT ON TABLE analysis_modules_show_configs IS '敏捷分析-图表的展示配置';
+COMMENT ON COLUMN analysis_modules_show_configs.created_at IS '创建时间';
+COMMENT ON COLUMN analysis_modules_show_configs.deleted_at IS '删除时间';
+COMMENT ON COLUMN analysis_modules_show_configs.object_id IS '对象ID';
+COMMENT ON COLUMN analysis_modules_show_configs.object_type IS '对象类型，1：个人、2：专题、3：收藏';
+COMMENT ON COLUMN analysis_modules_show_configs.show_config IS '展示配置，JSON格式，用于自定义当前图表展示的形式';
+COMMENT ON COLUMN analysis_modules_show_configs.updated_at IS '更新时间';
+
+CREATE TABLE analysis_override_configs (
+  id BIGSERIAL PRIMARY KEY,
+  object_id BIGINT NOT NULL,
+  object_type SMALLINT NOT NULL,
+  config TEXT,
+  config_from_id BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  config_from_type SMALLINT DEFAULT NULL
+);
+
+CREATE INDEX analysis_override_configs_index1 ON analysis_override_configs (object_id, object_type, config_from_id, config_from_type);
+
+-- 9. analysis_user_view_index_system_update_records_log
+
+COMMENT ON TABLE analysis_override_configs IS '可由非本人覆盖的配置';
+COMMENT ON COLUMN analysis_override_configs.config IS '配置，JSON格式';
+COMMENT ON COLUMN analysis_override_configs.config_from_id IS '配置来源ID';
+COMMENT ON COLUMN analysis_override_configs.config_from_type IS '配置来源类型，1：分析稿、2：指标、3：图表';
+COMMENT ON COLUMN analysis_override_configs.object_id IS '对象ID';
+COMMENT ON COLUMN analysis_override_configs.object_type IS '对象类型，1：个人、2：专题、3：收藏';
+
+CREATE TABLE analysis_user_view_index_system_update_records_log (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT DEFAULT NULL,
+  system_id BIGINT DEFAULT NULL,
+  view_time TIMESTAMP NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 切换模式
+SET SCHEMA 'qhdata_stxz_data_restaurant';
+
+-- 10. application_classify_manage
+CREATE TABLE application_classify_manage (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(100) DEFAULT NULL,
+  priority BIGINT DEFAULT 0,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_application_classify_manage_idx_qhdata_stxz_data_rest_516e3e ON application_classify_manage (id, priority);
+
+-- 11. application_manage
+
+COMMENT ON TABLE application_classify_manage IS '数据应用分类管理表';
+COMMENT ON COLUMN application_classify_manage.created_at IS '创建时间';
+COMMENT ON COLUMN application_classify_manage.deleted_at IS '删除时间';
+COMMENT ON COLUMN application_classify_manage.id IS '自增id';
+COMMENT ON COLUMN application_classify_manage.name IS '分类名称';
+COMMENT ON COLUMN application_classify_manage.priority IS '拖拽排序字段';
+COMMENT ON COLUMN application_classify_manage.updated_at IS '更新时间';
+
+CREATE TABLE application_manage (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(128) NOT NULL,
+  description VARCHAR(128) NOT NULL,
+  clicks INT DEFAULT 0,
+  source SMALLINT NOT NULL,
+  thematic_id BIGINT DEFAULT NULL,
+  app_url TEXT,
+  cover_image_url TEXT,
+  all_visible SMALLINT DEFAULT NULL,
+  label_id BIGINT NOT NULL,
+  all_visible_time TIMESTAMP NULL DEFAULT NULL,
+  priority BIGINT DEFAULT 0,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  created_by BIGINT DEFAULT NULL,
+  last_modified_by BIGINT DEFAULT NULL,
+  deleted_by BIGINT DEFAULT NULL
+);
+
+CREATE INDEX idx_application_manage_idx_qhdata_stxz_data_restaurant_ap_4e794d ON application_manage (id, priority);
+
+-- 12. application_user_permission
+
+COMMENT ON TABLE application_manage IS '数据应用表';
+COMMENT ON COLUMN application_manage.all_visible IS '权限管理全部用户 0：非全部用户 1：全部用户';
+COMMENT ON COLUMN application_manage.all_visible_time IS '最近一次勾选全部可见的时间';
+COMMENT ON COLUMN application_manage.app_url IS '当应用来源为研发类应用时存的研发类应用的应用链接';
+COMMENT ON COLUMN application_manage.clicks IS '点击数';
+COMMENT ON COLUMN application_manage.cover_image_url IS '封面图片链接';
+COMMENT ON COLUMN application_manage.created_at IS '创建时间';
+COMMENT ON COLUMN application_manage.created_by IS '创建人';
+COMMENT ON COLUMN application_manage.deleted_at IS '删除时间';
+COMMENT ON COLUMN application_manage.deleted_by IS '删除人';
+COMMENT ON COLUMN application_manage.description IS '应用描述';
+COMMENT ON COLUMN application_manage.id IS '自增id';
+COMMENT ON COLUMN application_manage.label_id IS '分类id';
+COMMENT ON COLUMN application_manage.last_modified_by IS '最后修改人';
+COMMENT ON COLUMN application_manage.name IS '应用名称';
+COMMENT ON COLUMN application_manage.priority IS '列表拖拽排序字段';
+COMMENT ON COLUMN application_manage.source IS '应用来源 1：配置类应用（专题） 2：研发类应用';
+COMMENT ON COLUMN application_manage.thematic_id IS '当应用来源为配置类应用时存的专题id';
+COMMENT ON COLUMN application_manage.updated_at IS '更新时间';
+
+CREATE TABLE application_user_permission (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  application_id BIGINT NOT NULL,
+  status SMALLINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 13. application_user_record
+
+COMMENT ON TABLE application_user_permission IS '权限表';
+COMMENT ON COLUMN application_user_permission.application_id IS '应用id';
+COMMENT ON COLUMN application_user_permission.user_id IS '用户id';
+
+CREATE TABLE application_user_record (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  application_id BIGINT NOT NULL,
+  status SMALLINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 切换模式
+
+COMMENT ON TABLE application_user_record IS '用户读取记录';
+
+SET SCHEMA 'qhdata_stxz_dms';
+
+-- 14. dms_db
+CREATE TABLE dms_db (
+  id BIGSERIAL PRIMARY KEY,
+  instance_id BIGINT NOT NULL,
+  name VARCHAR(255) DEFAULT NULL,
+  status SMALLINT DEFAULT NULL,
+  user_id BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  schema_name VARCHAR(255) DEFAULT NULL
+);
+
+-- 15. dms_db_auth
+CREATE TABLE dms_db_auth (
+  id BIGSERIAL PRIMARY KEY,
+  instance_id BIGINT NOT NULL,
+  db_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  tag_flag SMALLINT DEFAULT NULL,
+  visible_table VARCHAR(255) DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 16. dms_db_manager
+
+COMMENT ON TABLE dms_db_auth IS '数据库权限用户';
+COMMENT ON COLUMN dms_db_auth.created_at IS '创建时间';
+COMMENT ON COLUMN dms_db_auth.db_id IS '数据库ID';
+COMMENT ON COLUMN dms_db_auth.deleted_at IS '删除时间';
+COMMENT ON COLUMN dms_db_auth.id IS '主键ID';
+COMMENT ON COLUMN dms_db_auth.instance_id IS '实例ID';
+COMMENT ON COLUMN dms_db_auth.tag_flag IS '是否可打标 0否 1是';
+COMMENT ON COLUMN dms_db_auth.updated_at IS '修改时间';
+COMMENT ON COLUMN dms_db_auth.user_id IS '用户ID';
+COMMENT ON COLUMN dms_db_auth.visible_table IS '可见表，逗号隔开；ALL ：全部';
+
+CREATE TABLE dms_db_manager (
+  id BIGSERIAL PRIMARY KEY,
+  instance_id BIGINT NOT NULL,
+  db_id BIGINT NOT NULL,
+  manager_id BIGINT NOT NULL,
+  user_id BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 17. dms_field
+
+COMMENT ON TABLE dms_db_manager IS '数据库管理人';
+COMMENT ON COLUMN dms_db_manager.created_at IS '创建时间';
+COMMENT ON COLUMN dms_db_manager.db_id IS '数据库ID';
+COMMENT ON COLUMN dms_db_manager.deleted_at IS '删除时间';
+COMMENT ON COLUMN dms_db_manager.id IS '主键ID';
+COMMENT ON COLUMN dms_db_manager.instance_id IS '实例ID';
+COMMENT ON COLUMN dms_db_manager.manager_id IS '管理人ID';
+COMMENT ON COLUMN dms_db_manager.updated_at IS '修改时间';
+COMMENT ON COLUMN dms_db_manager.user_id IS '用户ID';
+
+CREATE TABLE dms_field (
+  id BIGSERIAL PRIMARY KEY,
+  table_id BIGINT NOT NULL,
+  db_id BIGINT NOT NULL,
+  instance_id BIGINT NOT NULL,
+  name VARCHAR(255) DEFAULT NULL,
+  comments VARCHAR(100) DEFAULT NULL,
+  data_type VARCHAR(10) DEFAULT NULL,
+  user_id BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 18. dms_instance
+
+COMMENT ON TABLE dms_field IS '字段表';
+COMMENT ON COLUMN dms_field.comments IS '注释';
+COMMENT ON COLUMN dms_field.created_at IS '创建时间';
+COMMENT ON COLUMN dms_field.data_type IS '字段数据类型';
+COMMENT ON COLUMN dms_field.db_id IS '库ID';
+COMMENT ON COLUMN dms_field.deleted_at IS '删除时间';
+COMMENT ON COLUMN dms_field.id IS '主键ID';
+COMMENT ON COLUMN dms_field.instance_id IS '实例ID';
+COMMENT ON COLUMN dms_field.name IS '字段名称';
+COMMENT ON COLUMN dms_field.table_id IS '表ID';
+COMMENT ON COLUMN dms_field.updated_at IS '修改时间';
+COMMENT ON COLUMN dms_field.user_id IS '用户ID';
+
+CREATE TABLE dms_instance (
+  id BIGSERIAL PRIMARY KEY,
+  type VARCHAR(50) NOT NULL,
+  name VARCHAR(127) DEFAULT NULL,
+  driver_class VARCHAR(255) DEFAULT NULL,
+  ip VARCHAR(255) DEFAULT NULL,
+  port INT DEFAULT NULL,
+  username VARCHAR(127) DEFAULT NULL,
+  password VARCHAR(255) DEFAULT NULL,
+  status SMALLINT DEFAULT NULL,
+  sync_status SMALLINT DEFAULT NULL,
+  user_id BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 19. dms_table
+
+COMMENT ON TABLE dms_instance IS '实例表';
+COMMENT ON COLUMN dms_instance.created_at IS '创建时间';
+COMMENT ON COLUMN dms_instance.deleted_at IS '删除时间';
+COMMENT ON COLUMN dms_instance.driver_class IS '驱动类';
+COMMENT ON COLUMN dms_instance.id IS '主键ID';
+COMMENT ON COLUMN dms_instance.ip IS '实例URL';
+COMMENT ON COLUMN dms_instance.name IS '名称';
+COMMENT ON COLUMN dms_instance.password IS '密码';
+COMMENT ON COLUMN dms_instance.port IS '端口号';
+COMMENT ON COLUMN dms_instance.status IS '状态，0：正常 1：异常';
+COMMENT ON COLUMN dms_instance.sync_status IS '库表同步状态 0：同步中 1：同步完成';
+COMMENT ON COLUMN dms_instance.type IS '类型，MYSQL,DM';
+COMMENT ON COLUMN dms_instance.updated_at IS '修改时间';
+COMMENT ON COLUMN dms_instance.user_id IS '用户ID';
+COMMENT ON COLUMN dms_instance.username IS '用户名';
+
+CREATE TABLE dms_table (
+  id BIGSERIAL PRIMARY KEY,
+  instance_id BIGINT NOT NULL,
+  db_id BIGINT NOT NULL,
+  name VARCHAR(255) DEFAULT NULL,
+  comments VARCHAR(255) DEFAULT NULL,
+  user_id BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 20. dms_table_filter
+
+COMMENT ON TABLE dms_table IS '数据表';
+COMMENT ON COLUMN dms_table.comments IS '表的注释';
+COMMENT ON COLUMN dms_table.created_at IS '创建时间';
+COMMENT ON COLUMN dms_table.db_id IS '数据库ID';
+COMMENT ON COLUMN dms_table.deleted_at IS '删除时间';
+COMMENT ON COLUMN dms_table.id IS '主键ID';
+COMMENT ON COLUMN dms_table.instance_id IS '实例ID';
+COMMENT ON COLUMN dms_table.name IS '表名称';
+COMMENT ON COLUMN dms_table.updated_at IS '修改时间';
+COMMENT ON COLUMN dms_table.user_id IS '用户ID';
+
+CREATE TABLE dms_table_filter (
+  id BIGSERIAL PRIMARY KEY,
+  table_id BIGINT NOT NULL,
+  filter_id BIGINT NOT NULL,
+  user_id BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 切换模式
+
+COMMENT ON TABLE dms_table_filter IS '筛选器关联表';
+COMMENT ON COLUMN dms_table_filter.created_at IS '创建时间';
+COMMENT ON COLUMN dms_table_filter.deleted_at IS '删除时间';
+COMMENT ON COLUMN dms_table_filter.filter_id IS '筛选器ID';
+COMMENT ON COLUMN dms_table_filter.id IS '主键ID';
+COMMENT ON COLUMN dms_table_filter.table_id IS '所属表名';
+COMMENT ON COLUMN dms_table_filter.updated_at IS '修改时间';
+COMMENT ON COLUMN dms_table_filter.user_id IS '用户ID';
+
+SET SCHEMA 'qhdata_stxz_forms';
+
+-- 21. drill_down_group
+CREATE TABLE drill_down_group (
+  id BIGSERIAL PRIMARY KEY,
+  form_id BIGINT DEFAULT NULL,
+  template_id BIGINT DEFAULT NULL,
+  name VARCHAR(50) DEFAULT NULL,
+  level_config TEXT,
+  copy_from BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_forms_drill_down_group_form_id ON drill_down_group (form_id);
+CREATE INDEX idx_qhdata_stxz_forms_drill_down_group_template_id ON drill_down_group (template_id);
+
+-- 22. dynamic_resource
+
+COMMENT ON TABLE drill_down_group IS '下钻分组表';
+COMMENT ON COLUMN drill_down_group.copy_from IS '复制来源';
+COMMENT ON COLUMN drill_down_group.created_at IS '创建时间';
+COMMENT ON COLUMN drill_down_group.deleted_at IS '删除时间';
+COMMENT ON COLUMN drill_down_group.form_id IS '报表ID';
+COMMENT ON COLUMN drill_down_group.id IS '自增ID';
+COMMENT ON COLUMN drill_down_group.level_config IS '下钻分组的层级配置';
+COMMENT ON COLUMN drill_down_group.name IS '下钻分组名称';
+COMMENT ON COLUMN drill_down_group.template_id IS '模板ID';
+COMMENT ON COLUMN drill_down_group.updated_at IS '更新时间';
+
+CREATE TABLE dynamic_resource (
+  id BIGSERIAL PRIMARY KEY,
+  resource_id BIGINT NOT NULL,
+  condition TEXT,
+  condition_hash VARCHAR(255) DEFAULT NULL,
+  static_text TEXT,
+  status SMALLINT DEFAULT NULL,
+  expired_time TIMESTAMP NULL DEFAULT NULL,
+  time_granule SMALLINT DEFAULT NULL,
+  option_date TEXT,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+);
+
+CREATE INDEX idx_dynamic_resource_resource_id ON dynamic_resource (resource_id);
+
+-- 23. filter_conditions
+CREATE TABLE filter_conditions (
+  id BIGSERIAL PRIMARY KEY,
+  obj_id BIGINT NOT NULL,
+  template_id BIGINT NOT NULL,
+  concat_type SMALLINT NOT NULL DEFAULT 1,
+  operation VARCHAR(15) DEFAULT '',
+  range_end VARCHAR(1) DEFAULT NULL,
+  field VARCHAR(50) DEFAULT NULL,
+  filter_type SMALLINT DEFAULT 0,
+  range_begin VARCHAR(50) DEFAULT NULL,
+  compare_value TEXT,
+  obj_type SMALLINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  config_json VARCHAR(255) DEFAULT NULL,
+  copy_from BIGINT DEFAULT NULL,
+  field_id BIGINT DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX condition_template ON filter_conditions (template_id, obj_id);
+
+-- 24. form
+
+COMMENT ON TABLE filter_conditions IS '报表筛选器';
+COMMENT ON COLUMN filter_conditions.compare_value IS '对比值';
+COMMENT ON COLUMN filter_conditions.concat_type IS '连接符，1：AND、2：OR';
+COMMENT ON COLUMN filter_conditions.config_json IS '筛选器配置JSON';
+COMMENT ON COLUMN filter_conditions.copy_from IS '复制来源';
+COMMENT ON COLUMN filter_conditions.created_at IS '创建时间';
+COMMENT ON COLUMN filter_conditions.deleted_at IS '删除时间';
+COMMENT ON COLUMN filter_conditions.field IS '字段英文名';
+COMMENT ON COLUMN filter_conditions.field_id IS '字段ID';
+COMMENT ON COLUMN filter_conditions.filter_type IS '过滤类型';
+COMMENT ON COLUMN filter_conditions.obj_id IS '类型ID';
+COMMENT ON COLUMN filter_conditions.obj_type IS '类型，1：报表（将会用于整个报表）、2：派生参数、3：普通指标';
+COMMENT ON COLUMN filter_conditions.operation IS '运算符号';
+COMMENT ON COLUMN filter_conditions.range_begin IS '左符号';
+COMMENT ON COLUMN filter_conditions.range_end IS '右结束符号：)';
+COMMENT ON COLUMN filter_conditions.template_id IS '模板ID';
+COMMENT ON COLUMN filter_conditions.updated_at IS '更新时间';
+COMMENT ON COLUMN filter_conditions.user_id IS '用户ID';
+
+CREATE TABLE form (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL,
+  parent_id BIGINT NOT NULL,
+  status SMALLINT DEFAULT 0,
+  template_config TEXT,
+  form_data TEXT,
+  user_id BIGINT NOT NULL,
+  type SMALLINT DEFAULT NULL,
+  edit_data TEXT,
+  refresh_type SMALLINT DEFAULT 0,
+  refresh_day INT DEFAULT 1,
+  last_fresh_time TIMESTAMP NULL DEFAULT NULL,
+  template_id BIGINT DEFAULT 0,
+  version INT DEFAULT 1,
+  priority BIGINT NOT NULL DEFAULT 0,
+  manager_id BIGINT NOT NULL DEFAULT 0,
+  message VARCHAR(255) DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  detail_id BIGINT DEFAULT 0,
+  temporary_data SMALLINT DEFAULT 0,
+  drill_down_config TEXT,
+  crosstab_special_config TEXT
+);
+
+CREATE INDEX idx_form_user_id ON form (user_id, status);
+CREATE INDEX idx_form_template_id ON form (template_id);
+
+-- 25. form_dynamic
+
+COMMENT ON TABLE form IS '报表';
+COMMENT ON COLUMN form.crosstab_special_config IS '交叉表特殊配置';
+COMMENT ON COLUMN form.detail_id IS '替换数据源来源ID';
+COMMENT ON COLUMN form.drill_down_config IS '下钻配置';
+COMMENT ON COLUMN form.edit_data IS '编辑后数据';
+COMMENT ON COLUMN form.form_data IS '报表数据';
+COMMENT ON COLUMN form.last_fresh_time IS '数据最新更新时间';
+COMMENT ON COLUMN form.message IS '业务日志消息';
+COMMENT ON COLUMN form.name IS '报表名称';
+COMMENT ON COLUMN form.parent_id IS '父亲ID';
+COMMENT ON COLUMN form.refresh_day IS '每多少天刷新';
+COMMENT ON COLUMN form.refresh_type IS '刷新方式：0不刷新 1刷新';
+COMMENT ON COLUMN form.status IS '0 待刷新 1 刷新中  2 刷新成功  3刷新失败  4 编辑状态';
+COMMENT ON COLUMN form.template_config IS '模板配置';
+COMMENT ON COLUMN form.template_id IS '模板ID';
+COMMENT ON COLUMN form.temporary_data IS '临时数据，1：临时数据 0：非临时数据；默认非临时数据';
+COMMENT ON COLUMN form.type IS '报表类型：1 文件夹 2 模板报表 3 空白报表';
+COMMENT ON COLUMN form.user_id IS '用户ID';
+COMMENT ON COLUMN form.version IS '版本号';
+
+CREATE TABLE form_dynamic (
+  id BIGSERIAL PRIMARY KEY,
+  status SMALLINT NOT NULL DEFAULT 0,
+  form_id BIGINT NOT NULL DEFAULT 0,
+  form_condition_hash VARCHAR(256) DEFAULT NULL,
+  dynamic_condition VARCHAR(2048) DEFAULT NULL,
+  form_data TEXT,
+  expired_time TIMESTAMP NULL DEFAULT NULL,
+  message VARCHAR(255) DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  drill_down_config TEXT,
+  crosstab_special_config TEXT
+);
+
+CREATE INDEX idx_form_dynamic_form_id ON form_dynamic (form_id);
+
+-- 26. form_share
+
+COMMENT ON TABLE form_dynamic IS '动态报表';
+COMMENT ON COLUMN form_dynamic.created_at IS '添加时间';
+COMMENT ON COLUMN form_dynamic.crosstab_special_config IS '交叉表专题配置';
+COMMENT ON COLUMN form_dynamic.deleted_at IS '删除时间';
+COMMENT ON COLUMN form_dynamic.drill_down_config IS '下钻配置';
+COMMENT ON COLUMN form_dynamic.dynamic_condition IS '过滤条件';
+COMMENT ON COLUMN form_dynamic.expired_time IS '过期时间';
+COMMENT ON COLUMN form_dynamic.form_condition_hash IS '报表和条件的HASH值';
+COMMENT ON COLUMN form_dynamic.form_data IS '报表数据';
+COMMENT ON COLUMN form_dynamic.form_id IS '报表ID';
+COMMENT ON COLUMN form_dynamic.id IS '主键ID';
+COMMENT ON COLUMN form_dynamic.message IS '业务日志消息';
+COMMENT ON COLUMN form_dynamic.status IS '状态：0 待刷新 1 刷新中  2 刷新成功  3刷新失败';
+COMMENT ON COLUMN form_dynamic.updated_at IS '更新时间';
+
+CREATE TABLE form_share (
+  id BIGSERIAL PRIMARY KEY,
+  form_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  parent_id BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 27. template
+
+COMMENT ON COLUMN form_share.created_at IS '创建时间';
+COMMENT ON COLUMN form_share.deleted_at IS '删除时间';
+COMMENT ON COLUMN form_share.form_id IS '报表ID';
+COMMENT ON COLUMN form_share.parent_id IS '父亲ID';
+COMMENT ON COLUMN form_share.updated_at IS '更新时间';
+COMMENT ON COLUMN form_share.user_id IS '用户ID';
+
+CREATE TABLE template (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(45) NOT NULL,
+  parent_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  priority BIGINT NOT NULL DEFAULT 0,
+  manager_id BIGINT NOT NULL,
+  type SMALLINT DEFAULT NULL,
+  table_ids VARCHAR(120) DEFAULT NULL,
+  instance_id BIGINT DEFAULT NULL,
+  db_name VARCHAR(120) DEFAULT NULL,
+  table_name VARCHAR(120) DEFAULT NULL,
+  sort_group_id BIGINT DEFAULT NULL,
+  form_name VARCHAR(50) DEFAULT NULL,
+  table_left_corner_name VARCHAR(50) DEFAULT NULL,
+  copy_from BIGINT DEFAULT NULL,
+  crosstab_lock SMALLINT DEFAULT 0,
+  crosstab_special_config TEXT,
+  level_group_display_type tinyint NOT NULL DEFAULT 0,
+  web_config TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_forms_template_parent_id ON template (parent_id);
+
+-- 28. template_bak
+
+COMMENT ON TABLE template IS '报表模板表';
+COMMENT ON COLUMN template.copy_from IS '复制来源';
+COMMENT ON COLUMN template.created_at IS '创建时间';
+COMMENT ON COLUMN template.crosstab_lock IS '交叉表数据锁定 0：不锁定  1：锁定';
+COMMENT ON COLUMN template.crosstab_special_config IS '交叉表特殊配置';
+COMMENT ON COLUMN template.db_name IS '数据库名称';
+COMMENT ON COLUMN template.deleted_at IS '删除时间';
+COMMENT ON COLUMN template.form_name IS '模板设置的报表名称';
+COMMENT ON COLUMN template.id IS '主键ID';
+COMMENT ON COLUMN template.instance_id IS '数据库实例ID';
+COMMENT ON COLUMN template.manager_id IS '管理人ID';
+COMMENT ON COLUMN template.name IS '文件夹名称';
+COMMENT ON COLUMN template.parent_id IS '父级ID';
+COMMENT ON COLUMN template.priority IS '排序值，从大到小排序';
+COMMENT ON COLUMN template.sort_group_id IS '全局排序对应的的TEMPLATE_GROUP表ID字段';
+COMMENT ON COLUMN template.table_ids IS '模板表ID 多个逗号分隔';
+COMMENT ON COLUMN template.table_left_corner_name IS '表格左上角名称';
+COMMENT ON COLUMN template.table_name IS '表名称';
+COMMENT ON COLUMN template.type IS '类型 类型（1：文件夹，2：模板）';
+COMMENT ON COLUMN template.updated_at IS '更新时间';
+COMMENT ON COLUMN template.user_id IS '用户ID';
+COMMENT ON COLUMN template.web_config IS '前端页面配置';
+
+CREATE TABLE template_bak (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(45) NOT NULL,
+  parent_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  priority BIGINT NOT NULL DEFAULT 0,
+  manager_id BIGINT NOT NULL,
+  type SMALLINT DEFAULT NULL,
+  table_ids VARCHAR(120) DEFAULT NULL,
+  instance_id BIGINT DEFAULT NULL,
+  db_name VARCHAR(120) DEFAULT NULL,
+  table_name VARCHAR(120) DEFAULT NULL,
+  sort_group_id BIGINT DEFAULT NULL,
+  form_name VARCHAR(50) DEFAULT NULL,
+  table_left_corner_name VARCHAR(50) DEFAULT NULL,
+  copy_from BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_forms_template_bak_parent_id ON template_bak (parent_id);
+
+-- 29. template_derived
+
+COMMENT ON TABLE template_bak IS '报表模板表';
+COMMENT ON COLUMN template_bak.copy_from IS '复制来源';
+COMMENT ON COLUMN template_bak.created_at IS '创建时间';
+COMMENT ON COLUMN template_bak.db_name IS '数据库名称';
+COMMENT ON COLUMN template_bak.deleted_at IS '删除时间';
+COMMENT ON COLUMN template_bak.form_name IS '模板设置的报表名称';
+COMMENT ON COLUMN template_bak.id IS '主键ID';
+COMMENT ON COLUMN template_bak.instance_id IS '数据库实例ID';
+COMMENT ON COLUMN template_bak.manager_id IS '管理人ID';
+COMMENT ON COLUMN template_bak.name IS '文件夹名称';
+COMMENT ON COLUMN template_bak.parent_id IS '父级ID';
+COMMENT ON COLUMN template_bak.priority IS '排序值，从大到小排序';
+COMMENT ON COLUMN template_bak.sort_group_id IS '全局排序对应的的TEMPLATE_GROUP表ID字段';
+COMMENT ON COLUMN template_bak.table_ids IS '模板表ID 多个逗号分隔';
+COMMENT ON COLUMN template_bak.table_left_corner_name IS '表格左上角名称';
+COMMENT ON COLUMN template_bak.table_name IS '表名称';
+COMMENT ON COLUMN template_bak.type IS '类型 类型（1：文件夹，2：模板）';
+COMMENT ON COLUMN template_bak.updated_at IS '更新时间';
+COMMENT ON COLUMN template_bak.user_id IS '用户ID';
+
+CREATE TABLE template_derived (
+  id BIGSERIAL PRIMARY KEY,
+  template_id BIGINT DEFAULT NULL,
+  formula TEXT,
+  name VARCHAR(120) NOT NULL DEFAULT '',
+  format_type SMALLINT DEFAULT NULL,
+  form_extra TEXT,
+  copy_from BIGINT DEFAULT NULL,
+  is_show_thousand SMALLINT DEFAULT NULL,
+  period_config VARCHAR(50) DEFAULT NULL,
+  copy_from_template BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  unit VARCHAR(50) DEFAULT NULL,
+  sort SMALLINT DEFAULT 0,
+  empty_string_convert VARCHAR(10) DEFAULT NULL,
+  field_desc VARCHAR(600) DEFAULT NULL,
+  forewarning TEXT
+);
+
+-- 30. template_derived_param
+
+COMMENT ON TABLE template_derived IS '派生指标临时保存信息';
+COMMENT ON COLUMN template_derived.copy_from IS '复制来源派生指标ID，当派生指标被运用至模板表格中才有值';
+COMMENT ON COLUMN template_derived.copy_from_template IS '模板复制来源';
+COMMENT ON COLUMN template_derived.created_at IS '创建时间';
+COMMENT ON COLUMN template_derived.deleted_at IS '删除时间';
+COMMENT ON COLUMN template_derived.empty_string_convert IS '指标空值转换';
+COMMENT ON COLUMN template_derived.field_desc IS '说明设置';
+COMMENT ON COLUMN template_derived.forewarning IS '预警算法';
+COMMENT ON COLUMN template_derived.form_extra IS '指标格式配置，JSON格式';
+COMMENT ON COLUMN template_derived.format_type IS '指标格式';
+COMMENT ON COLUMN template_derived.formula IS '计算公式';
+COMMENT ON COLUMN template_derived.id IS '主键ID';
+COMMENT ON COLUMN template_derived.is_show_thousand IS '是否显示千分位';
+COMMENT ON COLUMN template_derived.name IS '派生指标名';
+COMMENT ON COLUMN template_derived.period_config IS '数据期配置（统计局需求）';
+COMMENT ON COLUMN template_derived.sort IS '是否开启排序 0否 1是';
+COMMENT ON COLUMN template_derived.template_id IS '模板ID';
+COMMENT ON COLUMN template_derived.unit IS '显示单位';
+COMMENT ON COLUMN template_derived.updated_at IS '修改时间';
+
+CREATE TABLE template_derived_param (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(45) NOT NULL,
+  column_id BIGINT NOT NULL,
+  aggregate_type SMALLINT DEFAULT NULL,
+  data_type SMALLINT DEFAULT NULL,
+  data_config TEXT,
+  derived_id BIGINT DEFAULT NULL,
+  column_name VARCHAR(200) DEFAULT NULL,
+  copy_from BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 31. template_group
+
+COMMENT ON TABLE template_derived_param IS '派生参数';
+COMMENT ON COLUMN template_derived_param.aggregate_type IS '聚合方式';
+COMMENT ON COLUMN template_derived_param.column_id IS '字段ID';
+COMMENT ON COLUMN template_derived_param.column_name IS '字段名称';
+COMMENT ON COLUMN template_derived_param.copy_from IS '复制来源';
+COMMENT ON COLUMN template_derived_param.created_at IS '创建时间';
+COMMENT ON COLUMN template_derived_param.data_config IS '取数方式配置';
+COMMENT ON COLUMN template_derived_param.data_type IS '取数方式，1：原始值、2：特征值';
+COMMENT ON COLUMN template_derived_param.deleted_at IS '删除时间';
+COMMENT ON COLUMN template_derived_param.derived_id IS '派生ID';
+COMMENT ON COLUMN template_derived_param.id IS '主键ID';
+COMMENT ON COLUMN template_derived_param.name IS '名称';
+COMMENT ON COLUMN template_derived_param.updated_at IS '更新时间';
+
+CREATE TABLE template_group (
+  id BIGSERIAL PRIMARY KEY,
+  template_id BIGINT NOT NULL,
+  column_name VARCHAR(150) DEFAULT NULL,
+  column_id BIGINT DEFAULT NULL,
+  dimension_type SMALLINT NOT NULL,
+  value_type SMALLINT DEFAULT NULL,
+  group_display_extra TEXT,
+  group_name VARCHAR(150) DEFAULT NULL,
+  total_column_position SMALLINT DEFAULT 0,
+  sort_type SMALLINT DEFAULT 0,
+  sort_values TEXT,
+  node_type SMALLINT DEFAULT NULL,
+  parent_id BIGINT DEFAULT NULL,
+  index_id BIGINT DEFAULT NULL,
+  priority INT NOT NULL DEFAULT 0,
+  user_id BIGINT DEFAULT NULL,
+  group_display_type SMALLINT DEFAULT NULL,
+  show_group_name SMALLINT DEFAULT NULL,
+  total_column_name VARCHAR(50) DEFAULT NULL,
+  copy_from BIGINT DEFAULT NULL,
+  total_column_uni_key varchar(128) DEFAULT NULL,
+  total_column_aggregation tinyint DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  node_hash VARCHAR(10) DEFAULT NULL,
+  is_drill_down_group SMALLINT DEFAULT 0,
+  index_label SMALLINT DEFAULT 0
+);
+
+CREATE INDEX idx_qhdata_stxz_forms_template_group_index_id ON template_group (index_id);
+
+-- 32. template_group2
+
+COMMENT ON TABLE template_group IS '分组表，保存分组信息与树形结构';
+COMMENT ON COLUMN template_group.column_id IS '字段ID，派生指标时为0';
+COMMENT ON COLUMN template_group.column_name IS '字段名，派生指标时为空';
+COMMENT ON COLUMN template_group.copy_from IS '复制来源';
+COMMENT ON COLUMN template_group.created_at IS '创建时间';
+COMMENT ON COLUMN template_group.deleted_at IS '删除时间';
+COMMENT ON COLUMN template_group.dimension_type IS '维度类型   1列维度 2 行维度';
+COMMENT ON COLUMN template_group.group_display_extra IS '分组显示方式额外配置';
+COMMENT ON COLUMN template_group.group_display_type IS '分组显示方式类型，1默认，2：码表映射，3映射文本，4区间映射文本';
+COMMENT ON COLUMN template_group.group_name IS '分组名称';
+COMMENT ON COLUMN template_group.id IS '主键ID';
+COMMENT ON COLUMN template_group.index_id IS '指标ID，NODE_TYPE为指标时使用';
+COMMENT ON COLUMN template_group.index_label IS '指标标签 0: 当期值 1：累计值  默认当期值';
+COMMENT ON COLUMN template_group.is_drill_down_group IS '是否是下钻分组';
+COMMENT ON COLUMN template_group.node_hash IS '节点哈希';
+COMMENT ON COLUMN template_group.node_type IS '节点类型： 1指标，2分组；3派生指标';
+COMMENT ON COLUMN template_group.parent_id IS '父级ID，顶级为0';
+COMMENT ON COLUMN template_group.priority IS '优先级，控制左右顺序，从小到大，0为最大优先级';
+COMMENT ON COLUMN template_group.show_group_name IS '是否显示分组名称';
+COMMENT ON COLUMN template_group.sort_type IS '排序方式：0无，1升序，2降序，3自定义';
+COMMENT ON COLUMN template_group.sort_values IS '自定义排序时，将排序字段值按顺序逗号分隔保存';
+COMMENT ON COLUMN template_group.template_id IS '模板ID';
+COMMENT ON COLUMN template_group.total_column_name IS '合计列名称，当合计列（TOTAL_COLUMN_POSITION）不为0时使用';
+COMMENT ON COLUMN template_group.total_column_position IS '合计列：0无 ，1左侧，2右侧， 3上方， 4下方';
+COMMENT ON COLUMN template_group.updated_at IS '更新时间';
+COMMENT ON COLUMN template_group.user_id IS '用户ID';
+COMMENT ON COLUMN template_group.value_type IS '分组值类型，NODE_TYPE为分组时使用：时间，文本，数字（指标转分组）';
+
+CREATE TABLE template_group2 (
+  id BIGSERIAL PRIMARY KEY,
+  template_id BIGINT NOT NULL,
+  column_name VARCHAR(50) DEFAULT NULL,
+  column_id BIGINT DEFAULT NULL,
+  dimension_type SMALLINT NOT NULL,
+  value_type SMALLINT DEFAULT NULL,
+  group_display_extra TEXT,
+  group_name VARCHAR(50) DEFAULT NULL,
+  sort_type SMALLINT DEFAULT 0,
+  sort_values TEXT,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  node_type SMALLINT DEFAULT NULL,
+  parent_id BIGINT DEFAULT NULL,
+  index_id BIGINT DEFAULT NULL,
+  priority INT NOT NULL DEFAULT 0,
+  user_id BIGINT DEFAULT NULL,
+  group_display_type SMALLINT DEFAULT NULL,
+  show_group_name SMALLINT DEFAULT NULL,
+  copy_from BIGINT DEFAULT NULL,
+  total_column_extra TEXT,
+  total_column_from BIGINT DEFAULT NULL
+);
+
+-- 33. template_index
+CREATE TABLE template_index (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  obj_name VARCHAR(120) NOT NULL,
+  obj_id BIGINT NOT NULL,
+  quick_cal_type SMALLINT DEFAULT NULL,
+  user_id BIGINT NOT NULL,
+  aggregate_type SMALLINT DEFAULT NULL,
+  format_type SMALLINT NOT NULL DEFAULT 1,
+  is_show_thousand SMALLINT DEFAULT 0,
+  index_type SMALLINT DEFAULT NULL,
+  total_column_position SMALLINT NOT NULL DEFAULT 0,
+  unit_name VARCHAR(50) DEFAULT NULL,
+  template_id BIGINT NOT NULL,
+  form_extra TEXT,
+  quick_cal_extra VARCHAR(255) DEFAULT NULL,
+  period_config VARCHAR(255) DEFAULT NULL,
+  copy_from BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  unit VARCHAR(50) DEFAULT NULL,
+  sort SMALLINT DEFAULT 0,
+  empty_string_convert VARCHAR(10) DEFAULT NULL,
+  field_desc VARCHAR(600) DEFAULT NULL,
+  forewarning TEXT
+);
+
+CREATE INDEX idx_qhdata_stxz_forms_template_index_template_id ON template_index (template_id);
+
+-- 34. template_result_column
+
+COMMENT ON TABLE template_index IS '模板指标表';
+COMMENT ON COLUMN template_index.aggregate_type IS '聚合方式:枚举';
+COMMENT ON COLUMN template_index.copy_from IS '复制来源';
+COMMENT ON COLUMN template_index.created_at IS '创建时间';
+COMMENT ON COLUMN template_index.deleted_at IS '删除时间';
+COMMENT ON COLUMN template_index.empty_string_convert IS '指标空值转换';
+COMMENT ON COLUMN template_index.field_desc IS '说明设置';
+COMMENT ON COLUMN template_index.forewarning IS '预警算法';
+COMMENT ON COLUMN template_index.form_extra IS '指标格式配置，JSON格式';
+COMMENT ON COLUMN template_index.format_type IS '指标格式，1：默认，2：数字、3：百分比';
+COMMENT ON COLUMN template_index.id IS '主键ID';
+COMMENT ON COLUMN template_index.index_type IS '指标类型：1指标，3派生指标；';
+COMMENT ON COLUMN template_index.is_show_thousand IS '是否显示千分位';
+COMMENT ON COLUMN template_index.name IS '指标名';
+COMMENT ON COLUMN template_index.obj_id IS '字段ID或派生指标ID，INDEX_TYPE为指标时，存放字段ID，否则存放派生表ID';
+COMMENT ON COLUMN template_index.obj_name IS '字段名或派生指标名，INDEX_TYPE为指标时，存放字段名，否则存放派生名';
+COMMENT ON COLUMN template_index.period_config IS '数据期配置（统计局需求）';
+COMMENT ON COLUMN template_index.quick_cal_extra IS '快速计算配置，JSON格式';
+COMMENT ON COLUMN template_index.quick_cal_type IS '快速计算：枚举值补充';
+COMMENT ON COLUMN template_index.sort IS '是否开启排序 0否 1是';
+COMMENT ON COLUMN template_index.template_id IS '模板ID';
+COMMENT ON COLUMN template_index.total_column_position IS '合计列：0无 1左侧，2右侧';
+COMMENT ON COLUMN template_index.unit IS '显示单位';
+COMMENT ON COLUMN template_index.unit_name IS '单位名称';
+COMMENT ON COLUMN template_index.updated_at IS '更新时间';
+COMMENT ON COLUMN template_index.user_id IS '用户ID';
+
+CREATE TABLE template_result_column (
+  id BIGSERIAL PRIMARY KEY,
+  template_id BIGINT DEFAULT NULL,
+  index_id BIGINT DEFAULT NULL,
+  group_id BIGINT DEFAULT NULL,
+  column_id BIGINT DEFAULT NULL,
+  column_name VARCHAR(120) DEFAULT NULL,
+  show_name VARCHAR(120) DEFAULT NULL,
+  form_id BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 35. template_share
+
+COMMENT ON COLUMN template_result_column.column_id IS '字段ID';
+COMMENT ON COLUMN template_result_column.column_name IS '字段名';
+COMMENT ON COLUMN template_result_column.created_at IS '创建时间';
+COMMENT ON COLUMN template_result_column.deleted_at IS '删除时间';
+COMMENT ON COLUMN template_result_column.form_id IS '报表ID';
+COMMENT ON COLUMN template_result_column.group_id IS '分组ID';
+COMMENT ON COLUMN template_result_column.id IS '主键ID';
+COMMENT ON COLUMN template_result_column.index_id IS '指标ID';
+COMMENT ON COLUMN template_result_column.show_name IS '显示名';
+COMMENT ON COLUMN template_result_column.template_id IS '模板ID';
+COMMENT ON COLUMN template_result_column.updated_at IS '更新时间';
+
+CREATE TABLE template_share (
+  id BIGSERIAL PRIMARY KEY,
+  template_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  parent_id BIGINT NOT NULL DEFAULT 0
+);
+
+-- 切换模式
+
+COMMENT ON COLUMN template_share.created_at IS '创建时间';
+COMMENT ON COLUMN template_share.deleted_at IS '删除时间';
+COMMENT ON COLUMN template_share.id IS '主键ID';
+COMMENT ON COLUMN template_share.parent_id IS '父亲ID';
+COMMENT ON COLUMN template_share.template_id IS '模板ID';
+COMMENT ON COLUMN template_share.updated_at IS '更新时间';
+COMMENT ON COLUMN template_share.user_id IS '用户ID';
+
+SET SCHEMA 'qhdata_stxz_graph';
+
+-- 36. drill_down_group
+CREATE TABLE drill_down_group (
+  id BIGSERIAL PRIMARY KEY,
+  collection_id BIGINT DEFAULT NULL,
+  name VARCHAR(50) DEFAULT NULL,
+  level_config TEXT,
+  copy_from BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_graph_drill_down_group_collection_id ON drill_down_group (collection_id);
+
+-- 37. filter_conditions
+
+COMMENT ON TABLE drill_down_group IS '下钻分组表';
+COMMENT ON COLUMN drill_down_group.collection_id IS 'GRAPH_COLLECTION表里面的ID';
+COMMENT ON COLUMN drill_down_group.copy_from IS '复制来源';
+COMMENT ON COLUMN drill_down_group.created_at IS '创建时间';
+COMMENT ON COLUMN drill_down_group.deleted_at IS '删除时间';
+COMMENT ON COLUMN drill_down_group.id IS '自增ID';
+COMMENT ON COLUMN drill_down_group.level_config IS '下钻分组的层级配置';
+COMMENT ON COLUMN drill_down_group.name IS '下钻分组名称';
+COMMENT ON COLUMN drill_down_group.updated_at IS '更新时间';
+
+CREATE TABLE filter_conditions (
+  id BIGSERIAL PRIMARY KEY,
+  obj_id BIGINT NOT NULL,
+  template_id BIGINT NOT NULL,
+  concat_type SMALLINT NOT NULL DEFAULT 1,
+  operation VARCHAR(15) DEFAULT '',
+  range_end VARCHAR(1) DEFAULT NULL,
+  field VARCHAR(50) DEFAULT NULL,
+  filter_type SMALLINT DEFAULT 0,
+  range_begin VARCHAR(50) DEFAULT NULL,
+  compare_value TEXT,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  obj_type SMALLINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  config_json VARCHAR(255) DEFAULT NULL,
+  copy_from BIGINT DEFAULT NULL,
+  field_id BIGINT DEFAULT 0
+);
+
+CREATE INDEX condition_template ON filter_conditions (template_id, obj_id);
+
+-- 38. graph
+
+COMMENT ON TABLE filter_conditions IS '报表筛选器';
+COMMENT ON COLUMN filter_conditions.compare_value IS '对比值';
+COMMENT ON COLUMN filter_conditions.concat_type IS '连接符，1：AND、2：OR';
+COMMENT ON COLUMN filter_conditions.config_json IS '筛选器配置JSON';
+COMMENT ON COLUMN filter_conditions.copy_from IS '复制来源';
+COMMENT ON COLUMN filter_conditions.created_at IS '创建时间';
+COMMENT ON COLUMN filter_conditions.deleted_at IS '删除时间';
+COMMENT ON COLUMN filter_conditions.field IS '字段英文名';
+COMMENT ON COLUMN filter_conditions.field_id IS '字段ID';
+COMMENT ON COLUMN filter_conditions.filter_type IS '过滤类型';
+COMMENT ON COLUMN filter_conditions.obj_id IS '类型ID';
+COMMENT ON COLUMN filter_conditions.obj_type IS '类型，1：报表（将会用于整个报表）、2：派生参数、3：普通指标';
+COMMENT ON COLUMN filter_conditions.operation IS '运算符号';
+COMMENT ON COLUMN filter_conditions.range_begin IS '左符号';
+COMMENT ON COLUMN filter_conditions.range_end IS '右结束符号：)';
+COMMENT ON COLUMN filter_conditions.template_id IS '模板ID';
+COMMENT ON COLUMN filter_conditions.updated_at IS '更新时间';
+COMMENT ON COLUMN filter_conditions.user_id IS '用户ID';
+
+CREATE TABLE graph (
+  id BIGSERIAL PRIMARY KEY,
+  parent_id BIGINT NOT NULL,
+  status SMALLINT DEFAULT 0,
+  template_config TEXT,
+  graph_data TEXT,
+  user_id BIGINT NOT NULL,
+  graph_type SMALLINT DEFAULT NULL,
+  edit_data TEXT,
+  refresh_type SMALLINT DEFAULT 0,
+  refresh_day INT DEFAULT 1,
+  last_fresh_time TIMESTAMP NULL DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  template_id BIGINT DEFAULT 0,
+  version INT DEFAULT 1,
+  priority BIGINT NOT NULL DEFAULT 0,
+  manager_id BIGINT NOT NULL DEFAULT 0,
+  message VARCHAR(255) DEFAULT '',
+  detail_type CHAR(10) DEFAULT NULL,
+  style_config TEXT,
+  function_config TEXT,
+  collection_id BIGINT DEFAULT NULL,
+  drill_down_config TEXT,
+  force_refresh SMALLINT DEFAULT 0,
+  detail_id BIGINT DEFAULT NULL,
+  replace_data_source_copy SMALLINT DEFAULT 0
+);
+
+CREATE INDEX graph_user_id ON graph (user_id, status);
+
+-- 39. graph_collection
+
+COMMENT ON TABLE graph IS '报表';
+COMMENT ON COLUMN graph.collection_id IS 'GRAPH_COLLECTION表里面的ID';
+COMMENT ON COLUMN graph.detail_id IS '主题报告替换数据源进度表的ID';
+COMMENT ON COLUMN graph.detail_type IS '细分类型：
+表格（多维表：1.1，明细表：1.2）
+折线图（面积图：2.1，堆积面积图2.2，百分比堆积面积图：2.3）
+柱形图、条形图（平行：3.1，堆叠：3.2，堆叠百分比：3.3，双向条形图：3.4，唤醒柱状图：3.5）
+组合图（4.1）
+饼图（5.1）
+散点图、气泡图（6.1）
+雷达图（7.1）';
+COMMENT ON COLUMN graph.drill_down_config IS '下钻分组配置';
+COMMENT ON COLUMN graph.edit_data IS '编辑后数据';
+COMMENT ON COLUMN graph.force_refresh IS '是否强制刷新数据 1：是  0：否';
+COMMENT ON COLUMN graph.function_config IS '功能配置';
+COMMENT ON COLUMN graph.graph_data IS '报表数据';
+COMMENT ON COLUMN graph.graph_type IS '图表类型：
+1: 表格 
+2：折线图 
+3：柱形图、条形图 
+4：组合图 
+5：饼图 
+6：散点图、气泡图 
+7：雷达图';
+COMMENT ON COLUMN graph.last_fresh_time IS '数据最新更新时间';
+COMMENT ON COLUMN graph.message IS '业务日志消息';
+COMMENT ON COLUMN graph.parent_id IS 'QHDATA_STXZ_GRAPH. GRAPH.PARENT_ID';
+COMMENT ON COLUMN graph.refresh_day IS '每多少天刷新';
+COMMENT ON COLUMN graph.refresh_type IS '刷新方式：0不刷新 1刷新';
+COMMENT ON COLUMN graph.replace_data_source_copy IS '是否是主题报告替换数据源复制得到 1：是  0：否';
+COMMENT ON COLUMN graph.status IS '0 待刷新 1 刷新中  2 刷新成功  3刷新失败  4 编辑状态';
+COMMENT ON COLUMN graph.style_config IS '图表样式配置';
+COMMENT ON COLUMN graph.template_config IS '模板配置';
+COMMENT ON COLUMN graph.template_id IS '模板ID';
+COMMENT ON COLUMN graph.user_id IS '用户ID';
+COMMENT ON COLUMN graph.version IS '版本号';
+
+CREATE TABLE graph_collection (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(45) NOT NULL,
+  parent_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  priority BIGINT NOT NULL DEFAULT 0,
+  manager_id BIGINT NOT NULL,
+  type SMALLINT DEFAULT NULL,
+  table_ids VARCHAR(120) DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  instance_id BIGINT DEFAULT NULL,
+  db_name VARCHAR(120) DEFAULT NULL,
+  table_name VARCHAR(120) DEFAULT NULL,
+  sort_group_id BIGINT DEFAULT NULL,
+  graph_name VARCHAR(50) DEFAULT NULL,
+  table_left_corner_name VARCHAR(50) DEFAULT NULL,
+  copy_from BIGINT DEFAULT NULL,
+  replace_data_source_copy SMALLINT DEFAULT 0,
+  temporary_data SMALLINT DEFAULT 0
+);
+
+CREATE INDEX graph_collection_parent_id ON graph_collection (parent_id);
+
+-- 40. graph_dynamic
+
+COMMENT ON TABLE graph_collection IS '报表模板表';
+COMMENT ON COLUMN graph_collection.copy_from IS '复制来源';
+COMMENT ON COLUMN graph_collection.created_at IS '创建时间';
+COMMENT ON COLUMN graph_collection.db_name IS '数据库名称';
+COMMENT ON COLUMN graph_collection.deleted_at IS '删除时间';
+COMMENT ON COLUMN graph_collection.graph_name IS '模板设置的图表名称';
+COMMENT ON COLUMN graph_collection.id IS '主键ID';
+COMMENT ON COLUMN graph_collection.instance_id IS '数据库实例ID';
+COMMENT ON COLUMN graph_collection.manager_id IS '管理人ID';
+COMMENT ON COLUMN graph_collection.name IS '文件夹名称';
+COMMENT ON COLUMN graph_collection.parent_id IS '父级ID';
+COMMENT ON COLUMN graph_collection.priority IS '排序值，从大到小排序';
+COMMENT ON COLUMN graph_collection.replace_data_source_copy IS '是否是主题报告替换数据源复制得到 1：是  0：否';
+COMMENT ON COLUMN graph_collection.sort_group_id IS '全局排序对应的的GRAPH_COLLECTION_GROUP表ID字段';
+COMMENT ON COLUMN graph_collection.table_ids IS '模板表ID 多个逗号分隔';
+COMMENT ON COLUMN graph_collection.table_left_corner_name IS '表格左上角名称';
+COMMENT ON COLUMN graph_collection.table_name IS '表名称';
+COMMENT ON COLUMN graph_collection.temporary_data IS '临时数据，1：临时数据 0：非临时数据；默认非临时数据';
+COMMENT ON COLUMN graph_collection.type IS '类型 类型（1：文件夹，2：模板）';
+COMMENT ON COLUMN graph_collection.updated_at IS '更新时间';
+COMMENT ON COLUMN graph_collection.user_id IS '用户ID';
+
+CREATE TABLE graph_dynamic (
+  id BIGSERIAL PRIMARY KEY,
+  status SMALLINT NOT NULL DEFAULT 0,
+  graph_id BIGINT NOT NULL DEFAULT 0,
+  graph_condition_hash VARCHAR(256) DEFAULT NULL,
+  dynamic_condition VARCHAR(2048) DEFAULT NULL,
+  graph_data TEXT,
+  expired_time TIMESTAMP NULL DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  message VARCHAR(255) DEFAULT '',
+  drill_down_config TEXT,
+  force_refresh SMALLINT DEFAULT 0
+);
+
+CREATE INDEX idx_graph_dynamic_graph_id ON graph_dynamic (graph_id);
+
+-- 41. graph_share
+
+COMMENT ON TABLE graph_dynamic IS '动态报表';
+COMMENT ON COLUMN graph_dynamic.created_at IS '添加时间';
+COMMENT ON COLUMN graph_dynamic.deleted_at IS '删除时间';
+COMMENT ON COLUMN graph_dynamic.drill_down_config IS '下钻分组配置';
+COMMENT ON COLUMN graph_dynamic.dynamic_condition IS '过滤条件';
+COMMENT ON COLUMN graph_dynamic.expired_time IS '过期时间';
+COMMENT ON COLUMN graph_dynamic.force_refresh IS '是否强制刷新数据 1：是  0：否';
+COMMENT ON COLUMN graph_dynamic.graph_condition_hash IS '图表和条件的HASH值';
+COMMENT ON COLUMN graph_dynamic.graph_data IS '图表数据';
+COMMENT ON COLUMN graph_dynamic.graph_id IS '图表ID';
+COMMENT ON COLUMN graph_dynamic.id IS '主键ID';
+COMMENT ON COLUMN graph_dynamic.message IS '业务日志消息';
+COMMENT ON COLUMN graph_dynamic.status IS '状态：0 待刷新 1 刷新中  2 刷新成功  3刷新失败';
+COMMENT ON COLUMN graph_dynamic.updated_at IS '更新时间';
+
+CREATE TABLE graph_share (
+  id BIGSERIAL PRIMARY KEY,
+  graph_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  parent_id BIGINT NOT NULL DEFAULT 0
+);
+
+-- 42. occur_period_convert
+
+COMMENT ON COLUMN graph_share.created_at IS '创建时间';
+COMMENT ON COLUMN graph_share.deleted_at IS '删除时间';
+COMMENT ON COLUMN graph_share.graph_id IS '报表ID';
+COMMENT ON COLUMN graph_share.parent_id IS '父亲ID';
+COMMENT ON COLUMN graph_share.updated_at IS '更新时间';
+COMMENT ON COLUMN graph_share.user_id IS '用户ID';
+
+CREATE TABLE occur_period_convert (
+  id BIGSERIAL PRIMARY KEY,
+  collection_id BIGINT NOT NULL,
+  type SMALLINT NOT NULL,
+  column_id BIGINT NOT NULL,
+  column_name VARCHAR(50) NOT NULL,
+  copy_from BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_graph_occur_period_convert_collection_id ON occur_period_convert (collection_id);
+
+-- 43. template
+
+COMMENT ON TABLE occur_period_convert IS '分组和数据期相互转换表';
+COMMENT ON COLUMN occur_period_convert.collection_id IS 'GRAPH_COLLECTION表的ID';
+COMMENT ON COLUMN occur_period_convert.column_id IS '字段ID';
+COMMENT ON COLUMN occur_period_convert.column_name IS '字段名称';
+COMMENT ON COLUMN occur_period_convert.copy_from IS '复制来源';
+COMMENT ON COLUMN occur_period_convert.created_at IS '创建时间';
+COMMENT ON COLUMN occur_period_convert.deleted_at IS '删除时间';
+COMMENT ON COLUMN occur_period_convert.id IS '自增ID';
+COMMENT ON COLUMN occur_period_convert.type IS '转换的类型（1：数据期转分组，2：分组转数据期）';
+COMMENT ON COLUMN occur_period_convert.updated_at IS '更新时间';
+
+CREATE TABLE template (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(45) NOT NULL,
+  parent_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  priority BIGINT NOT NULL DEFAULT 0,
+  manager_id BIGINT NOT NULL,
+  type SMALLINT DEFAULT NULL,
+  table_ids VARCHAR(120) DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  instance_id BIGINT DEFAULT NULL,
+  db_name VARCHAR(120) DEFAULT NULL,
+  table_name VARCHAR(120) DEFAULT NULL,
+  sort_group_id BIGINT DEFAULT NULL,
+  graph_name VARCHAR(50) DEFAULT NULL,
+  table_left_corner_name VARCHAR(50) DEFAULT NULL,
+  copy_from BIGINT DEFAULT NULL,
+  collection_id CHAR(10) DEFAULT NULL,
+  field_union_config CHAR(10) DEFAULT NULL,
+  graph_type VARCHAR(50) DEFAULT NULL,
+  graph_config TEXT,
+  auto_refresh SMALLINT DEFAULT NULL,
+  replace_data_source_copy SMALLINT DEFAULT 0,
+  child_tag_name VARCHAR(150) DEFAULT NULL
+);
+
+CREATE INDEX graph_parent_id ON template (parent_id);
+
+-- 44. template_derived
+
+COMMENT ON TABLE template IS '报表模板表';
+COMMENT ON COLUMN template.auto_refresh IS '自动刷新配置';
+COMMENT ON COLUMN template.child_tag_name IS '子集标签名称';
+COMMENT ON COLUMN template.collection_id IS 'GRAPH_COLLECTION表里面的ID';
+COMMENT ON COLUMN template.copy_from IS '复制来源';
+COMMENT ON COLUMN template.created_at IS '创建时间';
+COMMENT ON COLUMN template.db_name IS '数据库名称';
+COMMENT ON COLUMN template.deleted_at IS '删除时间';
+COMMENT ON COLUMN template.field_union_config IS '字段联合配置';
+COMMENT ON COLUMN template.graph_config IS '图表配置';
+COMMENT ON COLUMN template.graph_name IS '模板设置的图表名称';
+COMMENT ON COLUMN template.graph_type IS '图表类型';
+COMMENT ON COLUMN template.id IS '主键ID';
+COMMENT ON COLUMN template.instance_id IS '数据库实例ID';
+COMMENT ON COLUMN template.manager_id IS '管理人ID';
+COMMENT ON COLUMN template.name IS '文件夹名称';
+COMMENT ON COLUMN template.parent_id IS '父级ID';
+COMMENT ON COLUMN template.priority IS '排序值，从大到小排序';
+COMMENT ON COLUMN template.replace_data_source_copy IS '是否是主题报告替换数据源复制得到 1：是  0：否';
+COMMENT ON COLUMN template.sort_group_id IS '全局排序对应的的TEMPLATE_GROUP表ID字段';
+COMMENT ON COLUMN template.table_ids IS '模板表ID 多个逗号分隔';
+COMMENT ON COLUMN template.table_left_corner_name IS '表格左上角名称';
+COMMENT ON COLUMN template.table_name IS '表名称';
+COMMENT ON COLUMN template.type IS '类型 类型（1：文件夹，2：模板）';
+COMMENT ON COLUMN template.updated_at IS '更新时间';
+COMMENT ON COLUMN template.user_id IS '用户ID';
+
+CREATE TABLE template_derived (
+  id BIGSERIAL PRIMARY KEY,
+  template_id BIGINT DEFAULT NULL,
+  formula TEXT,
+  name VARCHAR(120) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  format_type SMALLINT DEFAULT NULL,
+  form_extra TEXT,
+  copy_from BIGINT DEFAULT NULL,
+  is_show_thousand SMALLINT DEFAULT NULL,
+  period_config VARCHAR(50) DEFAULT NULL,
+  copy_from_template BIGINT DEFAULT NULL,
+  collection_id BIGINT DEFAULT NULL,
+  is_show_unit SMALLINT DEFAULT 0,
+  unit_position SMALLINT DEFAULT 1,
+  unit_name VARCHAR(50) DEFAULT NULL
+);
+
+-- 45. template_derived_param
+
+COMMENT ON TABLE template_derived IS '派生指标临时保存信息';
+COMMENT ON COLUMN template_derived.collection_id IS 'GRAPH_COLLECTION表里面的ID';
+COMMENT ON COLUMN template_derived.copy_from IS '复制来源派生指标ID，当派生指标被运用至模板表格中才有值';
+COMMENT ON COLUMN template_derived.copy_from_template IS '模板复制来源';
+COMMENT ON COLUMN template_derived.created_at IS '创建时间';
+COMMENT ON COLUMN template_derived.deleted_at IS '删除时间';
+COMMENT ON COLUMN template_derived.form_extra IS '指标格式配置，JSON格式';
+COMMENT ON COLUMN template_derived.format_type IS '指标格式';
+COMMENT ON COLUMN template_derived.formula IS '计算公式';
+COMMENT ON COLUMN template_derived.id IS '主键ID';
+COMMENT ON COLUMN template_derived.is_show_thousand IS '是否显示千分位';
+COMMENT ON COLUMN template_derived.is_show_unit IS '是否显示单位：0，不显示，1显示；';
+COMMENT ON COLUMN template_derived.name IS '派生指标名';
+COMMENT ON COLUMN template_derived.period_config IS '数据期配置（统计局需求）';
+COMMENT ON COLUMN template_derived.template_id IS '模板ID';
+COMMENT ON COLUMN template_derived.unit_name IS '单位名称';
+COMMENT ON COLUMN template_derived.unit_position IS '单位显示位置： 1 指标数值后方   2  指标名称后方';
+COMMENT ON COLUMN template_derived.updated_at IS '修改时间';
+
+CREATE TABLE template_derived_param (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(45) NOT NULL,
+  column_id BIGINT NOT NULL,
+  aggregate_type SMALLINT DEFAULT NULL,
+  data_type SMALLINT DEFAULT NULL,
+  data_config TEXT,
+  derived_id BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  column_name VARCHAR(200) DEFAULT NULL,
+  copy_from BIGINT DEFAULT NULL
+);
+
+-- 46. template_group
+
+COMMENT ON TABLE template_derived_param IS '派生参数';
+COMMENT ON COLUMN template_derived_param.aggregate_type IS '聚合方式';
+COMMENT ON COLUMN template_derived_param.column_id IS '字段ID';
+COMMENT ON COLUMN template_derived_param.column_name IS '字段名称';
+COMMENT ON COLUMN template_derived_param.copy_from IS '复制来源';
+COMMENT ON COLUMN template_derived_param.created_at IS '创建时间';
+COMMENT ON COLUMN template_derived_param.data_config IS '取数方式配置';
+COMMENT ON COLUMN template_derived_param.data_type IS '取数方式，1：原始值、2：特征值';
+COMMENT ON COLUMN template_derived_param.deleted_at IS '删除时间';
+COMMENT ON COLUMN template_derived_param.derived_id IS '派生ID';
+COMMENT ON COLUMN template_derived_param.id IS '主键ID';
+COMMENT ON COLUMN template_derived_param.name IS '名称';
+COMMENT ON COLUMN template_derived_param.updated_at IS '更新时间';
+
+CREATE TABLE template_group (
+  id BIGSERIAL PRIMARY KEY,
+  template_id BIGINT NOT NULL,
+  column_name VARCHAR(150) DEFAULT NULL,
+  column_id BIGINT DEFAULT NULL,
+  dimension_type SMALLINT NOT NULL,
+  value_type SMALLINT DEFAULT NULL,
+  group_display_extra TEXT,
+  group_name VARCHAR(150) DEFAULT NULL,
+  total_column_position SMALLINT DEFAULT 0,
+  sort_type SMALLINT DEFAULT 0,
+  sort_values TEXT,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  node_type SMALLINT DEFAULT NULL,
+  parent_id BIGINT DEFAULT NULL,
+  index_id BIGINT DEFAULT NULL,
+  priority INT NOT NULL DEFAULT 0,
+  user_id BIGINT DEFAULT NULL,
+  group_display_type SMALLINT DEFAULT NULL,
+  show_group_name SMALLINT DEFAULT NULL,
+  total_column_name VARCHAR(50) DEFAULT NULL,
+  copy_from BIGINT DEFAULT NULL,
+  is_drill_down_group SMALLINT DEFAULT 0,
+  index_label SMALLINT DEFAULT 0,
+  child_tags TEXT
+);
+
+CREATE INDEX idx_qhdata_stxz_graph_template_group_index_id ON template_group (index_id);
+
+-- 47. template_group_copy
+
+COMMENT ON TABLE template_group IS '分组表，保存分组信息与树形结构';
+COMMENT ON COLUMN template_group.child_tags IS '子集标签';
+COMMENT ON COLUMN template_group.column_id IS '字段ID，派生指标时为0';
+COMMENT ON COLUMN template_group.column_name IS '字段名，派生指标时为空';
+COMMENT ON COLUMN template_group.copy_from IS '复制来源';
+COMMENT ON COLUMN template_group.created_at IS '创建时间';
+COMMENT ON COLUMN template_group.deleted_at IS '删除时间';
+COMMENT ON COLUMN template_group.dimension_type IS '1 "主栏" 
+2 "宾栏" 
+3 "字段" 
+4 "Y轴(指标) 
+5 "X轴(分组) 
+6 "颜色图例(分组) 
+7 "X轴左侧" 
+8 "X轴右侧" 
+9 "Y轴(分组) 
+10 "主Y轴(指标) 
+11 "副Y轴(指标) 
+12 "指标" 
+13 "分组" 
+14 "X轴指标" 
+15 "类别分组" 
+16 "颜色指标或分组" 
+17 "点大小(指标) 
+18 "顶点(分组) 
+19 "颜色分组"';
+COMMENT ON COLUMN template_group.group_display_extra IS '分组显示方式额外配置';
+COMMENT ON COLUMN template_group.group_display_type IS '分组显示方式类型，1默认，2：码表映射，3映射文本，4区间映射文本';
+COMMENT ON COLUMN template_group.group_name IS '分组名称';
+COMMENT ON COLUMN template_group.id IS '主键ID';
+COMMENT ON COLUMN template_group.index_id IS '指标ID，NODE_TYPE为指标时使用';
+COMMENT ON COLUMN template_group.index_label IS '指标标签 0: 当期值 1：累计值  默认当期值';
+COMMENT ON COLUMN template_group.is_drill_down_group IS '是否是下钻分组（0：否，1：是）';
+COMMENT ON COLUMN template_group.node_type IS '节点类型： 1指标，2分组；3派生指标';
+COMMENT ON COLUMN template_group.parent_id IS '父级ID，顶级为0';
+COMMENT ON COLUMN template_group.priority IS '优先级，控制左右顺序，从小到大，0为最大优先级';
+COMMENT ON COLUMN template_group.show_group_name IS '是否显示分组名称';
+COMMENT ON COLUMN template_group.sort_type IS '排序方式：0无，1升序，2降序，3自定义';
+COMMENT ON COLUMN template_group.sort_values IS '自定义排序时，将排序字段值按顺序逗号分隔保存';
+COMMENT ON COLUMN template_group.template_id IS '模板ID';
+COMMENT ON COLUMN template_group.total_column_name IS '合计列名称，当合计列（TOTAL_COLUMN_POSITION）不为0时使用';
+COMMENT ON COLUMN template_group.total_column_position IS '合计列：0无 ，1左侧，2右侧， 3上方， 4下方';
+COMMENT ON COLUMN template_group.updated_at IS '更新时间';
+COMMENT ON COLUMN template_group.user_id IS '用户ID';
+COMMENT ON COLUMN template_group.value_type IS '分组值类型，NODE_TYPE为分组时使用：时间，文本，数字（指标转分组）';
+
+CREATE TABLE template_group_copy (
+  id BIGSERIAL PRIMARY KEY,
+  template_id BIGINT NOT NULL,
+  column_name VARCHAR(50) DEFAULT NULL,
+  column_id BIGINT DEFAULT NULL,
+  dimension_type SMALLINT NOT NULL,
+  value_type SMALLINT DEFAULT NULL,
+  group_display_extra TEXT,
+  group_name VARCHAR(50) DEFAULT NULL,
+  total_column_position SMALLINT DEFAULT 0,
+  sort_type SMALLINT DEFAULT 0,
+  sort_values TEXT,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  node_type SMALLINT DEFAULT NULL,
+  parent_id BIGINT DEFAULT NULL,
+  index_id BIGINT DEFAULT NULL,
+  priority INT NOT NULL DEFAULT 0,
+  user_id BIGINT DEFAULT NULL,
+  group_display_type SMALLINT DEFAULT NULL,
+  show_group_name SMALLINT DEFAULT NULL,
+  total_column_name VARCHAR(50) DEFAULT NULL,
+  copy_from BIGINT DEFAULT NULL
+);
+
+-- 48. template_index
+CREATE TABLE template_index (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  obj_name VARCHAR(120) NOT NULL,
+  obj_id BIGINT NOT NULL,
+  quick_cal_type SMALLINT DEFAULT NULL,
+  user_id BIGINT NOT NULL,
+  aggregate_type SMALLINT DEFAULT NULL,
+  format_type SMALLINT NOT NULL DEFAULT 1,
+  is_show_thousand SMALLINT DEFAULT 0,
+  index_type SMALLINT DEFAULT NULL,
+  total_column_position SMALLINT NOT NULL DEFAULT 0,
+  unit_name VARCHAR(50) DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  template_id BIGINT NOT NULL,
+  form_extra TEXT,
+  quick_cal_extra VARCHAR(255) DEFAULT NULL,
+  period_config VARCHAR(255) DEFAULT NULL,
+  copy_from BIGINT DEFAULT NULL,
+  is_show_unit SMALLINT DEFAULT 0,
+  unit_position SMALLINT DEFAULT 1
+);
+
+-- 49. template_share
+
+COMMENT ON TABLE template_index IS '模板指标表';
+COMMENT ON COLUMN template_index.aggregate_type IS '聚合方式:枚举';
+COMMENT ON COLUMN template_index.copy_from IS '复制来源';
+COMMENT ON COLUMN template_index.created_at IS '创建时间';
+COMMENT ON COLUMN template_index.deleted_at IS '删除时间';
+COMMENT ON COLUMN template_index.form_extra IS '指标格式配置，JSON格式';
+COMMENT ON COLUMN template_index.format_type IS '指标格式，1：默认，2：数字、3：百分比';
+COMMENT ON COLUMN template_index.id IS '主键ID';
+COMMENT ON COLUMN template_index.index_type IS '指标类型：1指标，3派生指标；';
+COMMENT ON COLUMN template_index.is_show_thousand IS '是否显示千分位';
+COMMENT ON COLUMN template_index.is_show_unit IS '是否显示单位：0，不显示，1显示；';
+COMMENT ON COLUMN template_index.name IS '指标名';
+COMMENT ON COLUMN template_index.obj_id IS '字段ID或派生指标ID，INDEX_TYPE为指标时，存放字段ID，否则存放派生表ID';
+COMMENT ON COLUMN template_index.obj_name IS '字段名或派生指标名，INDEX_TYPE为指标时，存放字段名，否则存放派生名';
+COMMENT ON COLUMN template_index.period_config IS '数据期配置（统计局需求）';
+COMMENT ON COLUMN template_index.quick_cal_extra IS '快速计算配置，JSON格式';
+COMMENT ON COLUMN template_index.quick_cal_type IS '快速计算：枚举值补充';
+COMMENT ON COLUMN template_index.template_id IS '模板ID';
+COMMENT ON COLUMN template_index.total_column_position IS '合计列：0无 1左侧，2右侧';
+COMMENT ON COLUMN template_index.unit_name IS '单位名称';
+COMMENT ON COLUMN template_index.unit_position IS '单位显示位置： 1 指标数值后方   2  指标名称后方';
+COMMENT ON COLUMN template_index.updated_at IS '更新时间';
+COMMENT ON COLUMN template_index.user_id IS '用户ID';
+
+CREATE TABLE template_share (
+  id BIGSERIAL PRIMARY KEY,
+  template_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  parent_id BIGINT NOT NULL DEFAULT 0
+);
+
+-- 切换模式
+
+COMMENT ON COLUMN template_share.created_at IS '创建时间';
+COMMENT ON COLUMN template_share.deleted_at IS '删除时间';
+COMMENT ON COLUMN template_share.id IS '主键ID';
+COMMENT ON COLUMN template_share.parent_id IS '父亲ID';
+COMMENT ON COLUMN template_share.template_id IS '模板ID';
+COMMENT ON COLUMN template_share.updated_at IS '更新时间';
+COMMENT ON COLUMN template_share.user_id IS '用户ID';
+
+SET SCHEMA 'qhdata_stxz_index';
+
+-- 50. TABLE_1
+CREATE TABLE TABLE_1 (
+  COLUMN_1 CHAR(10) NOT NULL,
+  COLUMN_2 VARCHAR(30) DEFAULT NULL,
+  COLUMN_3 VARCHAR(50) DEFAULT NULL,
+  COLUMN_4 VARCHAR(127) DEFAULT NULL,
+  PRIMARY KEY (COLUMN_1)
+);
+
+-- 51. index_conditions
+CREATE TABLE index_conditions (
+  id BIGSERIAL PRIMARY KEY,
+  index_id BIGINT DEFAULT NULL,
+  concat_type SMALLINT NOT NULL DEFAULT 1,
+  operation VARCHAR(15) DEFAULT '0',
+  range_end VARCHAR(1) DEFAULT '',
+  field VARCHAR(50) DEFAULT NULL,
+  filter_type SMALLINT DEFAULT 0,
+  range_begin VARCHAR(50) DEFAULT NULL,
+  compare_value TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  field_data_type VARCHAR(100) DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_index_index_conditions_index_id ON index_conditions (index_id);
+
+-- 52. index_custom
+
+COMMENT ON TABLE index_conditions IS '指标筛选器';
+COMMENT ON COLUMN index_conditions.compare_value IS '对比值';
+COMMENT ON COLUMN index_conditions.concat_type IS '连接符，1：AND、2：OR';
+COMMENT ON COLUMN index_conditions.created_at IS '创建时间';
+COMMENT ON COLUMN index_conditions.deleted_at IS '删除时间';
+COMMENT ON COLUMN index_conditions.field IS '字段英文名';
+COMMENT ON COLUMN index_conditions.field_data_type IS '字段类型';
+COMMENT ON COLUMN index_conditions.filter_type IS '过滤类型';
+COMMENT ON COLUMN index_conditions.index_id IS '指标ID';
+COMMENT ON COLUMN index_conditions.operation IS '运算符号';
+COMMENT ON COLUMN index_conditions.range_begin IS '左符号';
+COMMENT ON COLUMN index_conditions.range_end IS '右结束符号：)';
+COMMENT ON COLUMN index_conditions.updated_at IS '更新时间';
+
+CREATE TABLE index_custom (
+  id BIGSERIAL PRIMARY KEY,
+  direct_id BIGINT NOT NULL,
+  foreign_id BIGINT NOT NULL,
+  type SMALLINT DEFAULT 1,
+  index_id BIGINT DEFAULT NULL,
+  info TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  copy_from BIGINT DEFAULT NULL,
+  custom_hash VARCHAR(50) DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_index_index_custom_direct_id_foreign_id ON index_custom (direct_id, foreign_id);
+
+-- 53. index_derive_relate
+
+COMMENT ON TABLE index_custom IS '指标外部模块配置';
+COMMENT ON COLUMN index_custom.copy_from IS '复制来源';
+COMMENT ON COLUMN index_custom.created_at IS '创建时间';
+COMMENT ON COLUMN index_custom.custom_hash IS '唯一标识';
+COMMENT ON COLUMN index_custom.deleted_at IS '删除时间';
+COMMENT ON COLUMN index_custom.direct_id IS '节点ID';
+COMMENT ON COLUMN index_custom.foreign_id IS '外部模块ID';
+COMMENT ON COLUMN index_custom.index_id IS '指标ID';
+COMMENT ON COLUMN index_custom.info IS '新配置详情';
+COMMENT ON COLUMN index_custom.type IS '类型：1，敏捷分析';
+COMMENT ON COLUMN index_custom.updated_at IS '更新时间';
+
+CREATE TABLE index_derive_relate (
+  id BIGSERIAL PRIMARY KEY,
+  index_id INT NOT NULL,
+  child_id INT NOT NULL,
+  status SMALLINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_index_index_derive_relate_index_id ON index_derive_relate (index_id);
+
+-- 54. index_dynamic
+
+COMMENT ON TABLE index_derive_relate IS '派生指标关联表';
+COMMENT ON COLUMN index_derive_relate.child_id IS '参数指标ID';
+COMMENT ON COLUMN index_derive_relate.created_at IS '创建时间';
+COMMENT ON COLUMN index_derive_relate.deleted_at IS '删除时间';
+COMMENT ON COLUMN index_derive_relate.index_id IS '指标ID';
+COMMENT ON COLUMN index_derive_relate.status IS '状态：0，有效，1无效';
+COMMENT ON COLUMN index_derive_relate.updated_at IS '修改时间';
+
+CREATE TABLE index_dynamic (
+  id BIGSERIAL PRIMARY KEY,
+  status VARCHAR(20) NOT NULL DEFAULT '0',
+  params TEXT,
+  index_data TEXT,
+  expired_time TIMESTAMP NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  message VARCHAR(255) DEFAULT '',
+  version INT DEFAULT NULL,
+  param_hash VARCHAR(256) NOT NULL,
+  CONSTRAINT param_hash UNIQUE (param_hash)
+);
+
+-- 55. index_field
+
+COMMENT ON TABLE index_dynamic IS '动态报表';
+COMMENT ON COLUMN index_dynamic.created_at IS '添加时间';
+COMMENT ON COLUMN index_dynamic.deleted_at IS '删除时间';
+COMMENT ON COLUMN index_dynamic.expired_time IS '过期时间';
+COMMENT ON COLUMN index_dynamic.id IS '主键ID';
+COMMENT ON COLUMN index_dynamic.index_data IS '报表数据';
+COMMENT ON COLUMN index_dynamic.message IS '业务日志消息';
+COMMENT ON COLUMN index_dynamic.param_hash IS '参数Hash';
+COMMENT ON COLUMN index_dynamic.params IS '参数';
+COMMENT ON COLUMN index_dynamic.status IS '状态：0 待刷新 1 刷新中 2 刷新成功 3 刷新失败';
+COMMENT ON COLUMN index_dynamic.updated_at IS '更新时间';
+
+CREATE TABLE index_field (
+  id BIGSERIAL PRIMARY KEY,
+  index_name VARCHAR(1000) NOT NULL,
+  index_system_id INT NOT NULL,
+  index_type SMALLINT NOT NULL DEFAULT 1,
+  instance_id BIGINT NOT NULL DEFAULT 0,
+  table_show_name VARCHAR(1000) NOT NULL DEFAULT '',
+  table_name VARCHAR(1000) DEFAULT NULL,
+  column_show_name VARCHAR(1000) DEFAULT NULL,
+  column_name VARCHAR(1000) DEFAULT NULL,
+  column_type VARCHAR(50) DEFAULT NULL,
+  fetching_method SMALLINT DEFAULT NULL,
+  status_method SMALLINT DEFAULT NULL,
+  display_method SMALLINT DEFAULT NULL,
+  aggregation_method SMALLINT DEFAULT NULL,
+  display_format SMALLINT DEFAULT NULL,
+  unit SMALLINT DEFAULT NULL,
+  decimal_places INT DEFAULT NULL,
+  is_show_thousand SMALLINT DEFAULT NULL,
+  feb_show SMALLINT DEFAULT NULL,
+  index_description VARCHAR(500) DEFAULT NULL,
+  is_deleted SMALLINT DEFAULT 0,
+  user_id BIGINT DEFAULT NULL,
+  derived_cal_formula TEXT,
+  derivedextra TEXT,
+  derived_level SMALLINT DEFAULT 0,
+  filter_conditions TEXT,
+  index_version INT DEFAULT NULL,
+  is_show_data SMALLINT DEFAULT 0,
+  show_columns TEXT,
+  cal VARCHAR(50) DEFAULT NULL,
+  dur VARCHAR(50) DEFAULT NULL,
+  table_id BIGINT DEFAULT NULL,
+  is_same_period SMALLINT DEFAULT NULL,
+  show_data_num INT DEFAULT 10,
+  is_derived_param SMALLINT DEFAULT 0,
+  derived_foreign SMALLINT DEFAULT 0,
+  column_id BIGINT DEFAULT 0,
+  data_level SMALLINT DEFAULT 3,
+  db_name VARCHAR(200) DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  show_unit VARCHAR(50) DEFAULT NULL,
+  related_period INT NOT NULL DEFAULT 0,
+  is_related_period SMALLINT NOT NULL DEFAULT 0,
+  is_abs_value SMALLINT DEFAULT 0,
+  fast_property_type SMALLINT DEFAULT 0,
+  custom_area VARCHAR(300) DEFAULT NULL,
+  is_custom_area SMALLINT DEFAULT 0
+);
+
+CREATE INDEX idx_qhdata_stxz_index_index_field_index_system_id_user_id ON index_field (index_system_id, user_id);
+
+-- 56. index_property
+
+COMMENT ON TABLE index_field IS '指标信息';
+COMMENT ON COLUMN index_field.aggregation_method IS '聚合方式';
+COMMENT ON COLUMN index_field.cal IS '时间特征';
+COMMENT ON COLUMN index_field.column_id IS '字段ID';
+COMMENT ON COLUMN index_field.column_name IS '字段名';
+COMMENT ON COLUMN index_field.column_show_name IS '字段显示名';
+COMMENT ON COLUMN index_field.column_type IS '字段类型';
+COMMENT ON COLUMN index_field.created_at IS '创建时间';
+COMMENT ON COLUMN index_field.custom_area IS '自定义地区';
+COMMENT ON COLUMN index_field.data_level IS '表数据期维度（明细指标）：1，年;2,季度；3，月度；4，日;';
+COMMENT ON COLUMN index_field.db_name IS '数据库名';
+COMMENT ON COLUMN index_field.decimal_places IS '小数位';
+COMMENT ON COLUMN index_field.deleted_at IS '删除时间';
+COMMENT ON COLUMN index_field.derived_cal_formula IS '派生指标计算公式';
+COMMENT ON COLUMN index_field.derived_foreign IS '派生指标是否包含其他指标库指标参数   0  不包含  1包含';
+COMMENT ON COLUMN index_field.derived_level IS '派生指标层级';
+COMMENT ON COLUMN index_field.derivedextra IS '派生指标参数项';
+COMMENT ON COLUMN index_field.display_format IS '展示格式';
+COMMENT ON COLUMN index_field.display_method IS '显示方式';
+COMMENT ON COLUMN index_field.dur IS '值特征';
+COMMENT ON COLUMN index_field.fast_property_type IS '快速配置计算';
+COMMENT ON COLUMN index_field.feb_show IS '2月显示方式';
+COMMENT ON COLUMN index_field.fetching_method IS '取数方式';
+COMMENT ON COLUMN index_field.filter_conditions IS '筛选器';
+COMMENT ON COLUMN index_field.index_description IS '指标说明';
+COMMENT ON COLUMN index_field.index_name IS '指标名称';
+COMMENT ON COLUMN index_field.index_system_id IS '指标创建时指标库ID';
+COMMENT ON COLUMN index_field.index_type IS '指标类型:1,明细指标;2，宏观指标；3,派生指标';
+COMMENT ON COLUMN index_field.index_version IS '指标版本';
+COMMENT ON COLUMN index_field.instance_id IS '数据源ID';
+COMMENT ON COLUMN index_field.is_abs_value IS '是否绝对值 0否 1是';
+COMMENT ON COLUMN index_field.is_custom_area IS '是否自定义区域：0默认，1自定义';
+COMMENT ON COLUMN index_field.is_deleted IS '是否被删除：0：正常；1：已删除';
+COMMENT ON COLUMN index_field.is_derived_param IS '是否派生参数指标,默认0 否，1是';
+COMMENT ON COLUMN index_field.is_related_period IS '是否相对数据期：0，否;1，是;';
+COMMENT ON COLUMN index_field.is_same_period IS '是否同期数据 默认0 否；1，是；';
+COMMENT ON COLUMN index_field.is_show_data IS '是否对他人展示数据';
+COMMENT ON COLUMN index_field.is_show_thousand IS '是否展示千分位';
+COMMENT ON COLUMN index_field.related_period IS '周期数';
+COMMENT ON COLUMN index_field.show_columns IS '隐藏字段';
+COMMENT ON COLUMN index_field.show_data_num IS '展示数据数量';
+COMMENT ON COLUMN index_field.show_unit IS '显示单位';
+COMMENT ON COLUMN index_field.status_method IS '数据情况';
+COMMENT ON COLUMN index_field.table_id IS '来源表ID';
+COMMENT ON COLUMN index_field.table_name IS '表英文名';
+COMMENT ON COLUMN index_field.table_show_name IS '表中文名';
+COMMENT ON COLUMN index_field.unit IS '换算单位 0 默认；1，千；2，万；3，十万;4，百万;5，千万；7，十亿；8，百亿；9，千亿；';
+COMMENT ON COLUMN index_field.updated_at IS '更新时间';
+COMMENT ON COLUMN index_field.user_id IS '用户ID';
+
+CREATE TABLE index_property (
+  id BIGSERIAL PRIMARY KEY,
+  field VARCHAR(50) DEFAULT NULL,
+  type SMALLINT DEFAULT NULL,
+  expression VARCHAR(255) DEFAULT NULL,
+  field_name VARCHAR(50) DEFAULT NULL,
+  display_format SMALLINT DEFAULT NULL,
+  unit SMALLINT DEFAULT NULL,
+  decimal_places SMALLINT DEFAULT NULL,
+  is_show_thousand SMALLINT DEFAULT NULL,
+  index_id BIGINT DEFAULT NULL,
+  is_selected SMALLINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  show_unit VARCHAR(200) DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_index_index_property_index_id ON index_property (index_id);
+
+-- 57. index_system
+
+COMMENT ON TABLE index_property IS '指标特征值';
+COMMENT ON COLUMN index_property.created_at IS '创建时间';
+COMMENT ON COLUMN index_property.decimal_places IS '小数点位数';
+COMMENT ON COLUMN index_property.deleted_at IS '删除时间';
+COMMENT ON COLUMN index_property.display_format IS '展示格式：0默认，1数字，2百分比';
+COMMENT ON COLUMN index_property.expression IS '公式信息，预留';
+COMMENT ON COLUMN index_property.field IS '字段英文';
+COMMENT ON COLUMN index_property.field_name IS '字段中文名';
+COMMENT ON COLUMN index_property.index_id IS '指标ID';
+COMMENT ON COLUMN index_property.is_selected IS '是否已选择，0未选择，1已选择';
+COMMENT ON COLUMN index_property.is_show_thousand IS '显示千分位';
+COMMENT ON COLUMN index_property.show_unit IS '显示单位';
+COMMENT ON COLUMN index_property.type IS '类型：1原始值；2同期增速；3当前增速；4比值';
+COMMENT ON COLUMN index_property.unit IS '换算单位 0 默认；1，千；2，万；3，十万;4，百万;5，千万；7，十亿；8，百亿；9，千亿；';
+COMMENT ON COLUMN index_property.updated_at IS '更新时间';
+
+CREATE TABLE index_system (
+  id BIGSERIAL PRIMARY KEY,
+  system_name VARCHAR(200) NOT NULL DEFAULT '',
+  user_id BIGINT NOT NULL DEFAULT 0,
+  manager_id BIGINT DEFAULT 0,
+  index_amount INT NOT NULL DEFAULT 0,
+  version_id INT DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  source_type SMALLINT NOT NULL DEFAULT 0
+);
+
+CREATE INDEX idx_qhdata_stxz_index_index_system_system_name ON index_system (system_name);
+
+-- 58. index_system_direct
+
+COMMENT ON TABLE index_system IS '指标库表';
+COMMENT ON COLUMN index_system.created_at IS '创建时间';
+COMMENT ON COLUMN index_system.deleted_at IS '删除时间';
+COMMENT ON COLUMN index_system.index_amount IS '指标数量';
+COMMENT ON COLUMN index_system.manager_id IS '管理员ID 同USER_ID';
+COMMENT ON COLUMN index_system.source_type IS '来源模块: 0, 默认;1,敏捷分析；';
+COMMENT ON COLUMN index_system.system_name IS '指标库名';
+COMMENT ON COLUMN index_system.updated_at IS '更新时间';
+COMMENT ON COLUMN index_system.user_id IS '用户ID';
+COMMENT ON COLUMN index_system.version_id IS '版本号，预留';
+
+CREATE TABLE index_system_direct (
+  id BIGSERIAL PRIMARY KEY,
+  index_system_id BIGINT DEFAULT NULL,
+  parent_id BIGINT DEFAULT 0,
+  index_id BIGINT DEFAULT 0,
+  sort_order INT DEFAULT 0,
+  user_id BIGINT NOT NULL,
+  index_type SMALLINT DEFAULT NULL,
+  type SMALLINT DEFAULT NULL,
+  "level" SMALLINT DEFAULT NULL,
+  title VARCHAR(150) DEFAULT NULL,
+  is_deleted SMALLINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_index_system_direct_idx_qhdata_stxz_index_index_syste_952b63 ON index_system_direct (index_system_id, user_id);
+
+-- 59. index_system_permission
+
+COMMENT ON TABLE index_system_direct IS '指标库树结构表';
+COMMENT ON COLUMN index_system_direct.created_at IS '创建时间';
+COMMENT ON COLUMN index_system_direct.index_id IS '节点指标ID';
+COMMENT ON COLUMN index_system_direct.index_system_id IS '指标库ID';
+COMMENT ON COLUMN index_system_direct.index_type IS '目录为0   指标为指标TYPE 1明细2宏观3派生';
+COMMENT ON COLUMN index_system_direct.is_deleted IS '是否删除：0,未删除;1,已删除；';
+COMMENT ON COLUMN index_system_direct.level IS '层级，预留';
+COMMENT ON COLUMN index_system_direct.parent_id IS '父ID,默认为0';
+COMMENT ON COLUMN index_system_direct.sort_order IS '排序';
+COMMENT ON COLUMN index_system_direct.title IS '目录名';
+COMMENT ON COLUMN index_system_direct.type IS '类型 1 指标  2目录';
+COMMENT ON COLUMN index_system_direct.updated_at IS '修改时间';
+COMMENT ON COLUMN index_system_direct.user_id IS '创建人ID';
+
+CREATE TABLE index_system_permission (
+  id BIGSERIAL PRIMARY KEY,
+  index_system_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  permission INT DEFAULT NULL,
+  is_deleted SMALLINT DEFAULT NULL,
+  version_view SMALLINT DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_index_system_permission_idx_qhdata_stxz_index_index_s_b7f941 ON index_system_permission (index_system_id, user_id);
+
+-- 60. index_system_version_record
+
+COMMENT ON TABLE index_system_permission IS '指标库共享配置表';
+COMMENT ON COLUMN index_system_permission.created_at IS '创建时间';
+COMMENT ON COLUMN index_system_permission.deleted_at IS '删除时间';
+COMMENT ON COLUMN index_system_permission.index_system_id IS '指标库ID';
+COMMENT ON COLUMN index_system_permission.is_deleted IS '是否删除：0,未删除；1，已删除';
+COMMENT ON COLUMN index_system_permission.permission IS '权限：预留字段';
+COMMENT ON COLUMN index_system_permission.updated_at IS '更新时间';
+COMMENT ON COLUMN index_system_permission.user_id IS '用户ID';
+COMMENT ON COLUMN index_system_permission.version_view IS '更新记录是否查看过：0，无更新； 1，更新未查看，2，更新已查看';
+
+CREATE TABLE index_system_version_record (
+  id BIGSERIAL PRIMARY KEY,
+  index_system_id BIGINT NOT NULL DEFAULT 0,
+  user_id BIGINT NOT NULL DEFAULT 0,
+  content TEXT,
+  user_name VARCHAR(50) DEFAULT NULL,
+  last_content TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_index_system_version_record_idx_qhdata_stxz_index_ind_85ef89 ON index_system_version_record (index_system_id);
+
+-- 切换模式
+
+COMMENT ON TABLE index_system_version_record IS '指标库版本信息表';
+COMMENT ON COLUMN index_system_version_record.content IS '版本内容';
+COMMENT ON COLUMN index_system_version_record.created_at IS '创建时间';
+COMMENT ON COLUMN index_system_version_record.deleted_at IS '删除时间';
+COMMENT ON COLUMN index_system_version_record.index_system_id IS '指标库ID';
+COMMENT ON COLUMN index_system_version_record.last_content IS '上一版本内容';
+COMMENT ON COLUMN index_system_version_record.updated_at IS '更新时间';
+COMMENT ON COLUMN index_system_version_record.user_id IS '用户ID';
+COMMENT ON COLUMN index_system_version_record.user_name IS '用户名：预留';
+
+SET SCHEMA 'qhdata_stxz_infrastructure';
+
+-- 61. infrastructure_collection
+CREATE TABLE infrastructure_collection (
+  id BIGSERIAL PRIMARY KEY,
+  module SMALLINT NOT NULL DEFAULT 0,
+  type SMALLINT NOT NULL DEFAULT 0,
+  depth SMALLINT NOT NULL DEFAULT 0,
+  user_id BIGINT NOT NULL DEFAULT 0,
+  user_real_name VARCHAR(128) NOT NULL DEFAULT '',
+  push_content_id BIGINT NOT NULL DEFAULT 0,
+  content_group_id BIGINT NOT NULL DEFAULT 0,
+  content_ids VARCHAR(255) NOT NULL DEFAULT '',
+  label_ids VARCHAR(512) NOT NULL DEFAULT '',
+  relation_id BIGINT NOT NULL DEFAULT 0,
+  parent_id BIGINT NOT NULL DEFAULT 0,
+  name VARCHAR(128) NOT NULL DEFAULT '',
+  cover VARCHAR(255) NOT NULL DEFAULT '',
+  chain VARCHAR(255) NOT NULL DEFAULT '',
+  source VARCHAR(255) NOT NULL DEFAULT '',
+  extra VARCHAR(255) DEFAULT '',
+  priority INT NOT NULL DEFAULT 0,
+  from_user_id BIGINT NOT NULL DEFAULT 0,
+  from_user_real_name VARCHAR(128) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_infrastructure_collection_user_id ON infrastructure_collection (user_id);
+
+-- 62. infrastructure_collection_label
+
+COMMENT ON TABLE infrastructure_collection IS '收藏表';
+COMMENT ON COLUMN infrastructure_collection.chain IS 'ID链，从深度0统计到最大深度，每个ID以英文,逗号分割';
+COMMENT ON COLUMN infrastructure_collection.content_group_id IS '内容组ID；冗余数据';
+COMMENT ON COLUMN infrastructure_collection.content_ids IS '内容ID数组文本，以英文逗号,分割；冗余数据';
+COMMENT ON COLUMN infrastructure_collection.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_collection.deleted_at IS '删除时间';
+COMMENT ON COLUMN infrastructure_collection.depth IS '深度';
+COMMENT ON COLUMN infrastructure_collection.extra IS '附加信息';
+COMMENT ON COLUMN infrastructure_collection.from_user_id IS '创建人的用户ID，冗余数据';
+COMMENT ON COLUMN infrastructure_collection.from_user_real_name IS '创建人的用户真实姓名，冗余数据';
+COMMENT ON COLUMN infrastructure_collection.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_collection.label_ids IS '标签ID数组文本，以英文逗号,分割；冗余数据';
+COMMENT ON COLUMN infrastructure_collection.module IS '所属模块，内容场景冗余数据';
+COMMENT ON COLUMN infrastructure_collection.name IS '名称';
+COMMENT ON COLUMN infrastructure_collection.parent_id IS '父亲ID';
+COMMENT ON COLUMN infrastructure_collection.priority IS '优先级排序';
+COMMENT ON COLUMN infrastructure_collection.push_content_id IS '推送内容ID';
+COMMENT ON COLUMN infrastructure_collection.relation_id IS '关联ID，如报告ID';
+COMMENT ON COLUMN infrastructure_collection.source IS '来源';
+COMMENT ON COLUMN infrastructure_collection.type IS '类型，内容类型冗余数据';
+COMMENT ON COLUMN infrastructure_collection.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_collection.user_id IS '用户ID';
+COMMENT ON COLUMN infrastructure_collection.user_real_name IS '用户真实姓名，冗余数据';
+
+CREATE TABLE infrastructure_collection_label (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL DEFAULT 0,
+  label_name VARCHAR(64) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_infrastructure_collection_label_user_id_label_name ON infrastructure_collection_label (user_id, label_name);
+
+-- 63. infrastructure_collection_label_relation
+
+COMMENT ON TABLE infrastructure_collection_label IS '内容标签表';
+COMMENT ON COLUMN infrastructure_collection_label.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_collection_label.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_collection_label.label_name IS '标签名称';
+COMMENT ON COLUMN infrastructure_collection_label.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_collection_label.user_id IS '用户ID';
+
+CREATE TABLE infrastructure_collection_label_relation (
+  id BIGSERIAL PRIMARY KEY,
+  collection_id BIGINT NOT NULL DEFAULT 0,
+  label_id BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_infrastructure_collection_label_relation_collection_id ON infrastructure_collection_label_relation (collection_id);
+
+-- 64. infrastructure_content
+
+COMMENT ON TABLE infrastructure_collection_label_relation IS '内容标签表';
+COMMENT ON COLUMN infrastructure_collection_label_relation.collection_id IS '收藏ID';
+COMMENT ON COLUMN infrastructure_collection_label_relation.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_collection_label_relation.deleted_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_collection_label_relation.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_collection_label_relation.label_id IS '标签ID';
+
+CREATE TABLE infrastructure_content (
+  id BIGSERIAL PRIMARY KEY,
+  module SMALLINT NOT NULL DEFAULT 0,
+  type SMALLINT NOT NULL DEFAULT 0,
+  resource_type SMALLINT NOT NULL DEFAULT 0,
+  is_dynamic_data SMALLINT NOT NULL DEFAULT 0,
+  usage_times INT NOT NULL DEFAULT 0,
+  content_group_id BIGINT NOT NULL DEFAULT 0,
+  relation_id BIGINT NOT NULL DEFAULT 0,
+  user_id BIGINT NOT NULL DEFAULT 0,
+  content_data TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  sequence SMALLINT NOT NULL DEFAULT 0
+);
+
+CREATE INDEX idx_infrastructure_content_user_id ON infrastructure_content (user_id);
+
+-- 65. infrastructure_content_creation
+
+COMMENT ON TABLE infrastructure_content IS '内容表';
+COMMENT ON COLUMN infrastructure_content.content_data IS '内容数据';
+COMMENT ON COLUMN infrastructure_content.content_group_id IS '内容组ID';
+COMMENT ON COLUMN infrastructure_content.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_content.deleted_at IS '删除时间';
+COMMENT ON COLUMN infrastructure_content.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_content.is_dynamic_data IS '是动态数据 0：否 1：是';
+COMMENT ON COLUMN infrastructure_content.module IS '所属模块';
+COMMENT ON COLUMN infrastructure_content.relation_id IS '关联ID，如报告ID';
+COMMENT ON COLUMN infrastructure_content.resource_type IS '资源类型，区分推送内容，收藏内容';
+COMMENT ON COLUMN infrastructure_content.sequence IS '内容顺序';
+COMMENT ON COLUMN infrastructure_content.type IS '类型，文件夹为0';
+COMMENT ON COLUMN infrastructure_content.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_content.usage_times IS '使用次数';
+COMMENT ON COLUMN infrastructure_content.user_id IS '添加内容的用户ID';
+
+CREATE TABLE infrastructure_content_creation (
+  id BIGSERIAL PRIMARY KEY,
+  module SMALLINT NOT NULL DEFAULT 0,
+  type SMALLINT DEFAULT NULL,
+  enable_status SMALLINT NOT NULL DEFAULT 0,
+  cover_type SMALLINT DEFAULT 0,
+  audit_status SMALLINT DEFAULT 0,
+  content_group_id BIGINT NOT NULL DEFAULT 0,
+  content_id BIGINT NOT NULL DEFAULT 0,
+  push_content_id BIGINT NOT NULL DEFAULT 0,
+  relation_id BIGINT NOT NULL DEFAULT 0,
+  user_id BIGINT NOT NULL DEFAULT 0,
+  label_ids VARCHAR(128) DEFAULT '',
+  way_more VARCHAR(128) DEFAULT NULL,
+  title VARCHAR(255) NOT NULL DEFAULT '',
+  cover VARCHAR(256) DEFAULT '',
+  postscript VARCHAR(512) DEFAULT '',
+  content_ids VARCHAR(256) DEFAULT NULL,
+  pushed_at TIMESTAMP NULL DEFAULT NULL,
+  headline_version SMALLINT NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  version_id BIGINT NOT NULL DEFAULT 0,
+  label_type_id BIGINT DEFAULT NULL,
+  version_msg SMALLINT DEFAULT NULL
+);
+
+-- 66. infrastructure_content_creation_extra
+
+COMMENT ON TABLE infrastructure_content_creation IS '数据头条-创作表';
+COMMENT ON COLUMN infrastructure_content_creation.audit_status IS '审核状态，0：待审核（审核中）、1：通过、2：驳回、3：被删除（管理员删除）';
+COMMENT ON COLUMN infrastructure_content_creation.content_group_id IS '内容组ID；关联内容表';
+COMMENT ON COLUMN infrastructure_content_creation.content_id IS '内容ID';
+COMMENT ON COLUMN infrastructure_content_creation.content_ids IS '内容IDS';
+COMMENT ON COLUMN infrastructure_content_creation.cover IS '封面图||图表截图';
+COMMENT ON COLUMN infrastructure_content_creation.cover_type IS '封面类型，0：封面图 1：图表截图';
+COMMENT ON COLUMN infrastructure_content_creation.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_content_creation.deleted_at IS '删除时间';
+COMMENT ON COLUMN infrastructure_content_creation.enable_status IS '启用状态，0：草稿，1：启用';
+COMMENT ON COLUMN infrastructure_content_creation.headline_version IS '头条版本1旧头条 2创作';
+COMMENT ON COLUMN infrastructure_content_creation.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_content_creation.label_ids IS '标签分类';
+COMMENT ON COLUMN infrastructure_content_creation.label_type_id IS '分类类别ID';
+COMMENT ON COLUMN infrastructure_content_creation.module IS '所属模块';
+COMMENT ON COLUMN infrastructure_content_creation.postscript IS '附言';
+COMMENT ON COLUMN infrastructure_content_creation.push_content_id IS '推送内容ID；关联推送内容表';
+COMMENT ON COLUMN infrastructure_content_creation.pushed_at IS '推送时间';
+COMMENT ON COLUMN infrastructure_content_creation.relation_id IS '关联ID，如报告ID';
+COMMENT ON COLUMN infrastructure_content_creation.title IS '标题';
+COMMENT ON COLUMN infrastructure_content_creation.type IS '创作|头条类型';
+COMMENT ON COLUMN infrastructure_content_creation.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_content_creation.version_id IS '编辑版本标识';
+COMMENT ON COLUMN infrastructure_content_creation.version_msg IS '编辑版本动作提示枚举';
+COMMENT ON COLUMN infrastructure_content_creation.way_more IS '更多方式；方式类型，0：数据头条（公开）1：用户、2：地区、3：用户标签；当 WAY 为 0（公开）时，忽略其他推送用户类型';
+
+CREATE TABLE infrastructure_content_creation_extra (
+  id BIGSERIAL PRIMARY KEY,
+  content_creation_id BIGINT NOT NULL DEFAULT 0,
+  cover_config TEXT,
+  to_users TEXT,
+  to_users_for_restaurant TEXT,
+  to_user_areas TEXT,
+  to_user_label_ids TEXT,
+  content_of_areas TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 67. infrastructure_content_likes
+
+COMMENT ON TABLE infrastructure_content_creation_extra IS '内容创作附加表';
+COMMENT ON COLUMN infrastructure_content_creation_extra.content_creation_id IS '内容创作ID';
+COMMENT ON COLUMN infrastructure_content_creation_extra.content_of_areas IS '区域内容';
+COMMENT ON COLUMN infrastructure_content_creation_extra.cover_config IS '封面配置-图片或图表属性';
+COMMENT ON COLUMN infrastructure_content_creation_extra.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_content_creation_extra.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_content_creation_extra.to_user_areas IS '餐厅用户地区CODE数组';
+COMMENT ON COLUMN infrastructure_content_creation_extra.to_user_label_ids IS '餐厅用户标签ID数组';
+COMMENT ON COLUMN infrastructure_content_creation_extra.to_users IS '接收推送的用户信息';
+COMMENT ON COLUMN infrastructure_content_creation_extra.to_users_for_restaurant IS '餐厅用户信息';
+
+CREATE TABLE infrastructure_content_likes (
+  id BIGSERIAL PRIMARY KEY,
+  status SMALLINT NOT NULL DEFAULT 0,
+  push_content_id BIGINT NOT NULL DEFAULT 0,
+  from_user_id BIGINT NOT NULL DEFAULT 0,
+  user_id BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_infrastructure_content_likes_push_content_id ON infrastructure_content_likes (push_content_id);
+CREATE INDEX idx_infrastructure_content_likes_from_user_id ON infrastructure_content_likes (from_user_id);
+
+-- 68. infrastructure_content_statistics
+
+COMMENT ON TABLE infrastructure_content_likes IS '内容点赞表';
+COMMENT ON COLUMN infrastructure_content_likes.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_content_likes.from_user_id IS '内容发出用户ID';
+COMMENT ON COLUMN infrastructure_content_likes.status IS '点赞状态，0：默认值，1：取消点赞 - 当对同一推送取消点赞后再次点赞，只需要更改该值';
+COMMENT ON COLUMN infrastructure_content_likes.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_content_likes.user_id IS '点赞用户ID';
+
+CREATE TABLE infrastructure_content_statistics (
+  id BIGSERIAL PRIMARY KEY,
+  modules SMALLINT NOT NULL DEFAULT 0,
+  statistics INT NOT NULL DEFAULT 0,
+  content_id BIGINT NOT NULL DEFAULT 0,
+  content_group_id BIGINT NOT NULL DEFAULT 0,
+  relation_id BIGINT NOT NULL DEFAULT 0,
+  relation_name VARCHAR(256) NOT NULL DEFAULT '',
+  content_created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT idx_infrastructure_content_statistics_uni_qhdata_stxz_inf_090664 UNIQUE (modules, relation_id, content_id)
+);
+
+CREATE INDEX idx_infrastructure_content_statistics_idx_qhdata_stxz_inf_ed675e ON infrastructure_content_statistics (content_group_id);
+CREATE INDEX idx_qhdata_stxz_infrastructure_content_statistics_content_id ON infrastructure_content_statistics (content_id);
+
+-- 69. infrastructure_filter
+
+COMMENT ON TABLE infrastructure_content_statistics IS '内容统计表';
+COMMENT ON COLUMN infrastructure_content_statistics.content_created_at IS '内容创建时间';
+COMMENT ON COLUMN infrastructure_content_statistics.content_group_id IS '内容组ID';
+COMMENT ON COLUMN infrastructure_content_statistics.content_id IS '内容ID';
+COMMENT ON COLUMN infrastructure_content_statistics.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_content_statistics.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_content_statistics.modules IS '模块';
+COMMENT ON COLUMN infrastructure_content_statistics.relation_id IS '关联ID';
+COMMENT ON COLUMN infrastructure_content_statistics.relation_name IS '关联名称';
+COMMENT ON COLUMN infrastructure_content_statistics.statistics IS '统计数';
+COMMENT ON COLUMN infrastructure_content_statistics.updated_at IS '更新时间';
+
+CREATE TABLE infrastructure_filter (
+  id BIGSERIAL PRIMARY KEY,
+  type SMALLINT NOT NULL,
+  function_json TEXT NOT NULL,
+  filter_field BIGINT DEFAULT NULL,
+  user_id BIGINT DEFAULT NULL,
+  name VARCHAR(50) DEFAULT NULL,
+  filter_fields VARCHAR(50) DEFAULT NULL,
+  module VARCHAR(50) DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 70. infrastructure_followers
+
+COMMENT ON COLUMN infrastructure_filter.filter_fields IS '筛选字段（多个）';
+COMMENT ON COLUMN infrastructure_filter.module IS '模块';
+
+CREATE TABLE infrastructure_followers (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  to_user_id BIGINT NOT NULL,
+  unread INT NOT NULL DEFAULT 0,
+  info_updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_infrastructure_followers_user_id ON infrastructure_followers (user_id);
+CREATE INDEX idx_qhdata_stxz_infrastructure_followers_to_user_id ON infrastructure_followers (to_user_id);
+
+-- 71. infrastructure_message
+
+COMMENT ON TABLE infrastructure_followers IS '关注者表';
+COMMENT ON COLUMN infrastructure_followers.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_followers.deleted_at IS '删除时间';
+COMMENT ON COLUMN infrastructure_followers.info_updated_at IS '信息更新时间';
+COMMENT ON COLUMN infrastructure_followers.to_user_id IS '关注的用户ID';
+COMMENT ON COLUMN infrastructure_followers.unread IS '未读数量';
+COMMENT ON COLUMN infrastructure_followers.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_followers.user_id IS '用户ID';
+
+CREATE TABLE infrastructure_message (
+  id BIGSERIAL PRIMARY KEY,
+  module SMALLINT NOT NULL DEFAULT 0,
+  scene VARCHAR(8) NOT NULL DEFAULT '',
+  type SMALLINT NOT NULL DEFAULT 0,
+  relation_id BIGINT NOT NULL DEFAULT 0,
+  push_content_id BIGINT NOT NULL DEFAULT 0,
+  user_id BIGINT NOT NULL DEFAULT 0,
+  user_real_name VARCHAR(128) NOT NULL DEFAULT '',
+  routing VARCHAR(128) NOT NULL DEFAULT '',
+  subject VARCHAR(128) NOT NULL DEFAULT '',
+  details VARCHAR(512) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_infrastructure_message_user_id ON infrastructure_message (user_id);
+CREATE INDEX idx_infrastructure_message_push_content_id ON infrastructure_message (push_content_id);
+
+-- 72. infrastructure_message_record
+
+COMMENT ON TABLE infrastructure_message IS '消息';
+COMMENT ON COLUMN infrastructure_message.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_message.details IS '消息内容';
+COMMENT ON COLUMN infrastructure_message.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_message.module IS '所属模块';
+COMMENT ON COLUMN infrastructure_message.push_content_id IS '推送内容ID';
+COMMENT ON COLUMN infrastructure_message.relation_id IS '关系ID，ID OF RELATION';
+COMMENT ON COLUMN infrastructure_message.routing IS '路由';
+COMMENT ON COLUMN infrastructure_message.scene IS '消息场景';
+COMMENT ON COLUMN infrastructure_message.subject IS '消息主题';
+COMMENT ON COLUMN infrastructure_message.type IS '消息类型';
+COMMENT ON COLUMN infrastructure_message.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_message.user_id IS '发送消息的用户';
+COMMENT ON COLUMN infrastructure_message.user_real_name IS '发送消息的用户真实姓名，冗余数据';
+
+CREATE TABLE infrastructure_message_record (
+  id BIGSERIAL PRIMARY KEY,
+  message_id BIGINT NOT NULL DEFAULT 0,
+  to_user_id BIGINT NOT NULL DEFAULT 0,
+  user_id BIGINT NOT NULL DEFAULT 0,
+  user_real_name VARCHAR(128) NOT NULL DEFAULT '',
+  mark_read_at TIMESTAMP NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_infrastructure_message_record_message_id ON infrastructure_message_record (message_id);
+CREATE INDEX idx_infrastructure_message_record_user_id ON infrastructure_message_record (to_user_id);
+
+-- 73. infrastructure_message_template
+
+COMMENT ON TABLE infrastructure_message_record IS '消息接收用户';
+COMMENT ON COLUMN infrastructure_message_record.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_message_record.deleted_at IS '删除/撤回的时间';
+COMMENT ON COLUMN infrastructure_message_record.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_message_record.mark_read_at IS '已读的时间';
+COMMENT ON COLUMN infrastructure_message_record.message_id IS '消息ID';
+COMMENT ON COLUMN infrastructure_message_record.to_user_id IS '接收的用户ID';
+COMMENT ON COLUMN infrastructure_message_record.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_message_record.user_id IS '发送消息的用户ID，冗余数据';
+COMMENT ON COLUMN infrastructure_message_record.user_real_name IS '发送消息的用户真实姓名，冗余数据';
+
+CREATE TABLE infrastructure_message_template (
+  id BIGSERIAL PRIMARY KEY,
+  type SMALLINT NOT NULL DEFAULT 0,
+  scene VARCHAR(8) NOT NULL DEFAULT '',
+  subject VARCHAR(128) NOT NULL DEFAULT '',
+  details VARCHAR(512) NOT NULL DEFAULT '',
+  CONSTRAINT scene UNIQUE (scene)
+);
+
+-- 74. infrastructure_monitor_device_info
+
+COMMENT ON TABLE infrastructure_message_template IS '消息模板';
+COMMENT ON COLUMN infrastructure_message_template.details IS '消息内容';
+COMMENT ON COLUMN infrastructure_message_template.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_message_template.scene IS '消息场景KEY';
+COMMENT ON COLUMN infrastructure_message_template.subject IS '消息主题';
+COMMENT ON COLUMN infrastructure_message_template.type IS '消息类型';
+
+CREATE TABLE infrastructure_monitor_device_info (
+  id BIGSERIAL PRIMARY KEY,
+  report_id VARCHAR(128) DEFAULT NULL,
+  app_id VARCHAR(128) DEFAULT NULL,
+  app_version VARCHAR(64) DEFAULT NULL,
+  event_id VARCHAR(128) DEFAULT NULL,
+  event_type VARCHAR(64) DEFAULT NULL,
+  page_path VARCHAR(1000) DEFAULT NULL,
+  event_timestamp BIGINT DEFAULT NULL,
+  session_id VARCHAR(128) DEFAULT NULL,
+  user_id BIGINT DEFAULT NULL,
+  user_name VARCHAR(100) DEFAULT NULL,
+  device_memory INT DEFAULT NULL,
+  hardware_concurrency INT DEFAULT NULL,
+  language VARCHAR(32) DEFAULT NULL,
+  network_type VARCHAR(32) DEFAULT NULL,
+  os VARCHAR(64) DEFAULT NULL,
+  pixel_ratio DECIMAL(6,2) DEFAULT NULL,
+  screen VARCHAR(64) DEFAULT NULL,
+  user_agent VARCHAR(500) DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+);
+
+-- 75. infrastructure_monitor_user_click_actions
+CREATE TABLE infrastructure_monitor_user_click_actions (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT DEFAULT NULL,
+  user_name VARCHAR(100) DEFAULT NULL,
+  ip_addr VARCHAR(30) DEFAULT NULL,
+  device_info VARCHAR(300) DEFAULT NULL,
+  event_type VARCHAR(50) DEFAULT NULL,
+  function_name VARCHAR(200) DEFAULT NULL,
+  module VARCHAR(200) DEFAULT NULL,
+  page_name VARCHAR(200) DEFAULT NULL,
+  click_element VARCHAR(100) DEFAULT NULL,
+  content_name VARCHAR(300) DEFAULT NULL,
+  click_time TIMESTAMP NULL DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  env VARCHAR(200) DEFAULT NULL,
+  ip_to_region VARCHAR(200) DEFAULT NULL
+);
+
+-- 76. infrastructure_monitor_user_view_actions
+
+COMMENT ON TABLE infrastructure_monitor_user_click_actions IS '用户点击行为表';
+COMMENT ON COLUMN infrastructure_monitor_user_click_actions.click_element IS '点击元素';
+COMMENT ON COLUMN infrastructure_monitor_user_click_actions.click_time IS '点击时间';
+COMMENT ON COLUMN infrastructure_monitor_user_click_actions.content_name IS '内容名称';
+COMMENT ON COLUMN infrastructure_monitor_user_click_actions.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_monitor_user_click_actions.deleted_at IS '删除时间';
+COMMENT ON COLUMN infrastructure_monitor_user_click_actions.device_info IS '设备信息';
+COMMENT ON COLUMN infrastructure_monitor_user_click_actions.env IS '环境信息';
+COMMENT ON COLUMN infrastructure_monitor_user_click_actions.event_type IS '事件类型';
+COMMENT ON COLUMN infrastructure_monitor_user_click_actions.function_name IS '功能名称';
+COMMENT ON COLUMN infrastructure_monitor_user_click_actions.id IS '自增ID';
+COMMENT ON COLUMN infrastructure_monitor_user_click_actions.ip_addr IS 'IP地址';
+COMMENT ON COLUMN infrastructure_monitor_user_click_actions.ip_to_region IS 'IP地址转地区';
+COMMENT ON COLUMN infrastructure_monitor_user_click_actions.module IS '所在模块';
+COMMENT ON COLUMN infrastructure_monitor_user_click_actions.page_name IS '页面名称';
+COMMENT ON COLUMN infrastructure_monitor_user_click_actions.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_monitor_user_click_actions.user_id IS '用户ID';
+COMMENT ON COLUMN infrastructure_monitor_user_click_actions.user_name IS '用户名称';
+
+CREATE TABLE infrastructure_monitor_user_view_actions (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT DEFAULT NULL,
+  user_name VARCHAR(50) DEFAULT NULL,
+  ip_addr VARCHAR(30) DEFAULT NULL,
+  device_info VARCHAR(300) DEFAULT NULL,
+  event_type VARCHAR(50) DEFAULT NULL,
+  function_name VARCHAR(200) DEFAULT NULL,
+  module VARCHAR(200) DEFAULT NULL,
+  page_name VARCHAR(200) DEFAULT NULL,
+  tab VARCHAR(300) DEFAULT NULL,
+  stay_duration INT DEFAULT NULL,
+  start_time TIMESTAMP NULL DEFAULT NULL,
+  end_time TIMESTAMP NULL DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  env VARCHAR(200) DEFAULT NULL,
+  ip_to_region VARCHAR(200) DEFAULT NULL,
+  event_id VARCHAR(100) DEFAULT NULL,
+  status SMALLINT DEFAULT NULL
+);
+
+-- 77. infrastructure_permission
+
+COMMENT ON TABLE infrastructure_monitor_user_view_actions IS '用户点击行为表';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.deleted_at IS '删除时间';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.device_info IS '设备信息';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.end_time IS '结束时间';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.env IS '环境信息';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.event_id IS '事件ID';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.event_type IS '事件类型';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.function_name IS '功能名称';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.id IS '自增ID';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.ip_addr IS 'IP地址';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.ip_to_region IS 'IP地址转地区';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.module IS '所在模块';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.page_name IS '页面名称';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.start_time IS '开始时间';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.status IS '更新状态（1：未更新，2：定时任务更新，3：前端上报更新）';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.stay_duration IS '停留时长';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.tab IS 'TAB页签';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.user_id IS '用户ID';
+COMMENT ON COLUMN infrastructure_monitor_user_view_actions.user_name IS '用户名称';
+
+CREATE TABLE infrastructure_permission (
+  id SERIAL PRIMARY KEY,
+  from_user BIGINT NOT NULL,
+  to_user BIGINT NOT NULL,
+  module_id BIGINT NOT NULL,
+  type SMALLINT NOT NULL,
+  extra VARCHAR(255) DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  module VARCHAR(45) NOT NULL,
+  relation_id BIGINT NOT NULL DEFAULT 0
+);
+
+CREATE INDEX key_to_user ON infrastructure_permission (to_user, module_id, module);
+
+-- 78. infrastructure_public_label
+
+COMMENT ON COLUMN infrastructure_permission.extra IS '额外信息，JSON格式';
+COMMENT ON COLUMN infrastructure_permission.from_user IS '来源用户';
+COMMENT ON COLUMN infrastructure_permission.module IS '授权模块';
+COMMENT ON COLUMN infrastructure_permission.module_id IS '模块ID';
+COMMENT ON COLUMN infrastructure_permission.relation_id IS '关联ID，特定业务场景使用的业务ID';
+COMMENT ON COLUMN infrastructure_permission.to_user IS '目标用户';
+COMMENT ON COLUMN infrastructure_permission.type IS '权限类型，1：读、2：读写';
+
+CREATE TABLE infrastructure_public_label (
+  id BIGSERIAL PRIMARY KEY,
+  label_name VARCHAR(50) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  priority BIGINT DEFAULT NULL,
+  type_id BIGINT DEFAULT NULL
+);
+
+-- 79. infrastructure_public_label_type
+
+COMMENT ON TABLE infrastructure_public_label IS '公共标签';
+COMMENT ON COLUMN infrastructure_public_label.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_public_label.deleted_at IS '删除时间';
+COMMENT ON COLUMN infrastructure_public_label.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_public_label.label_name IS '名称';
+COMMENT ON COLUMN infrastructure_public_label.priority IS '排序';
+COMMENT ON COLUMN infrastructure_public_label.type_id IS '分类类型ID';
+COMMENT ON COLUMN infrastructure_public_label.updated_at IS '更新时间';
+
+CREATE TABLE infrastructure_public_label_type (
+  id BIGSERIAL PRIMARY KEY,
+  type VARCHAR(150) DEFAULT NULL,
+  user_identity SMALLINT DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 80. infrastructure_push_content
+
+COMMENT ON TABLE infrastructure_public_label_type IS '公共标签类型表';
+COMMENT ON COLUMN infrastructure_public_label_type.type IS '分类类型名称';
+COMMENT ON COLUMN infrastructure_public_label_type.user_identity IS '类型对应的身份';
+
+CREATE TABLE infrastructure_push_content (
+  id BIGSERIAL PRIMARY KEY,
+  module SMALLINT NOT NULL DEFAULT 0,
+  scene SMALLINT NOT NULL DEFAULT 0,
+  scene_of_message VARCHAR(8) NOT NULL DEFAULT '',
+  type SMALLINT NOT NULL DEFAULT 0,
+  way SMALLINT NOT NULL DEFAULT 0,
+  likes INT NOT NULL DEFAULT 0,
+  comments INT NOT NULL DEFAULT 0,
+  number_of_read INT NOT NULL DEFAULT 0,
+  content_group_id BIGINT NOT NULL DEFAULT 0,
+  content_ids VARCHAR(255) NOT NULL DEFAULT '',
+  label_ids VARCHAR(512) NOT NULL DEFAULT '',
+  relation_id BIGINT NOT NULL DEFAULT 0,
+  user_id BIGINT NOT NULL DEFAULT 0,
+  user_real_name VARCHAR(128) NOT NULL DEFAULT '',
+  title VARCHAR(128) NOT NULL DEFAULT '',
+  remark VARCHAR(512) NOT NULL DEFAULT '',
+  cover VARCHAR(255) NOT NULL DEFAULT '',
+  postscript VARCHAR(512) NOT NULL DEFAULT '',
+  is_dynamic_data SMALLINT DEFAULT 0,
+  audit_status SMALLINT DEFAULT NULL,
+  extra VARCHAR(255) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  sent SMALLINT NOT NULL DEFAULT 1,
+  way_type SMALLINT DEFAULT NULL,
+  number_of_shared INT NOT NULL DEFAULT 0,
+  number_of_retransmission INT NOT NULL DEFAULT 0,
+  way_more VARCHAR(128) DEFAULT NULL,
+  operation_time TIMESTAMP NULL DEFAULT NULL,
+  relation_group_id BIGINT DEFAULT NULL,
+  label_type_id BIGINT DEFAULT NULL
+);
+
+CREATE INDEX idx_infrastructure_push_content_user_id ON infrastructure_push_content (user_id);
+CREATE INDEX idx_infrastructure_push_content_relation_id ON infrastructure_push_content (relation_id);
+CREATE INDEX idx_infrastructure_push_content_way ON infrastructure_push_content (way);
+CREATE INDEX idx_infrastructure_push_content_created_at ON infrastructure_push_content (created_at);
+
+-- 81. infrastructure_push_content_comments
+
+COMMENT ON TABLE infrastructure_push_content IS '推送表';
+COMMENT ON COLUMN infrastructure_push_content.audit_status IS '审核状态，NULL：非审核类型、0：待审核、1：通过、2：驳回';
+COMMENT ON COLUMN infrastructure_push_content.comments IS '评论数量';
+COMMENT ON COLUMN infrastructure_push_content.content_group_id IS '内容组ID';
+COMMENT ON COLUMN infrastructure_push_content.content_ids IS '内容ID数组文本，以英文逗号,分割；冗余数据';
+COMMENT ON COLUMN infrastructure_push_content.cover IS '封面';
+COMMENT ON COLUMN infrastructure_push_content.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_push_content.deleted_at IS '删除/撤回的时间';
+COMMENT ON COLUMN infrastructure_push_content.extra IS '附加信息';
+COMMENT ON COLUMN infrastructure_push_content.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_push_content.is_dynamic_data IS '是动态数据 0：否 1：是；冗余数据';
+COMMENT ON COLUMN infrastructure_push_content.label_ids IS '标签ID数组文本，以英文逗号,分割；冗余数据';
+COMMENT ON COLUMN infrastructure_push_content.label_type_id IS '标签类型ID';
+COMMENT ON COLUMN infrastructure_push_content.likes IS '点赞数量';
+COMMENT ON COLUMN infrastructure_push_content.module IS '所属模块';
+COMMENT ON COLUMN infrastructure_push_content.number_of_read IS '已读数量';
+COMMENT ON COLUMN infrastructure_push_content.number_of_retransmission IS '转推次数';
+COMMENT ON COLUMN infrastructure_push_content.number_of_shared IS '分享次数';
+COMMENT ON COLUMN infrastructure_push_content.operation_time IS '操作时间，头条管理端操作审核和更新时触发';
+COMMENT ON COLUMN infrastructure_push_content.postscript IS '附言';
+COMMENT ON COLUMN infrastructure_push_content.relation_group_id IS '关联组ID，如主题报告ID';
+COMMENT ON COLUMN infrastructure_push_content.relation_id IS '关联ID，如报告ID';
+COMMENT ON COLUMN infrastructure_push_content.remark IS '推送备注';
+COMMENT ON COLUMN infrastructure_push_content.scene IS '触发场景';
+COMMENT ON COLUMN infrastructure_push_content.scene_of_message IS '消息触发场景';
+COMMENT ON COLUMN infrastructure_push_content.sent IS '发送状态，1：发送完毕 0：待发送';
+COMMENT ON COLUMN infrastructure_push_content.title IS '推送标题';
+COMMENT ON COLUMN infrastructure_push_content.type IS '类型';
+COMMENT ON COLUMN infrastructure_push_content.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_push_content.user_id IS '发送推送的用户ID';
+COMMENT ON COLUMN infrastructure_push_content.user_real_name IS '发送推送的用户真实姓名，冗余数据';
+COMMENT ON COLUMN infrastructure_push_content.way IS '方式';
+COMMENT ON COLUMN infrastructure_push_content.way_more IS '更多方式；方式类型，0：数据头条（公开）1：用户、2：地区、3：用户标签；当 WAY 为 0（公开）时，忽略其他推送用户类型';
+COMMENT ON COLUMN infrastructure_push_content.way_type IS '方式类型，1：用户、2：地区、3：标签';
+
+CREATE TABLE infrastructure_push_content_comments (
+  id BIGSERIAL PRIMARY KEY,
+  push_content_id BIGINT NOT NULL DEFAULT 0,
+  user_id BIGINT NOT NULL DEFAULT 0,
+  user_real_name VARCHAR(128) NOT NULL DEFAULT '',
+  reply_id BIGINT NOT NULL DEFAULT 0,
+  comments VARCHAR(512) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  reply_user_real_name CHAR(128) DEFAULT NULL
+);
+
+CREATE INDEX infrastructure_push_content_comments_push_content_id ON infrastructure_push_content_comments (push_content_id);
+
+-- 82. infrastructure_push_content_copy
+
+COMMENT ON TABLE infrastructure_push_content_comments IS '推送内容评论表';
+COMMENT ON COLUMN infrastructure_push_content_comments.comments IS '评论';
+COMMENT ON COLUMN infrastructure_push_content_comments.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_push_content_comments.deleted_at IS '删除时间';
+COMMENT ON COLUMN infrastructure_push_content_comments.push_content_id IS '推送内容ID';
+COMMENT ON COLUMN infrastructure_push_content_comments.reply_id IS '回复ID，用于区分评论OR回复';
+COMMENT ON COLUMN infrastructure_push_content_comments.reply_user_real_name IS '回复的用户的真实姓名';
+COMMENT ON COLUMN infrastructure_push_content_comments.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_push_content_comments.user_id IS '评论用户ID';
+COMMENT ON COLUMN infrastructure_push_content_comments.user_real_name IS '评论用户的真实姓名，冗余数据';
+
+CREATE TABLE infrastructure_push_content_copy (
+  id BIGSERIAL PRIMARY KEY,
+  module SMALLINT NOT NULL DEFAULT 0,
+  scene SMALLINT NOT NULL DEFAULT 0,
+  scene_of_message VARCHAR(8) NOT NULL DEFAULT '',
+  type SMALLINT NOT NULL DEFAULT 0,
+  way SMALLINT NOT NULL DEFAULT 0,
+  likes INT NOT NULL DEFAULT 0,
+  comments INT NOT NULL DEFAULT 0,
+  number_of_read INT NOT NULL DEFAULT 0,
+  content_group_id BIGINT NOT NULL DEFAULT 0,
+  content_ids VARCHAR(256) NOT NULL DEFAULT '',
+  label_ids VARCHAR(512) NOT NULL DEFAULT '',
+  relation_id BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  user_id BIGINT NOT NULL DEFAULT 0,
+  user_real_name VARCHAR(128) NOT NULL DEFAULT '',
+  title VARCHAR(128) NOT NULL DEFAULT '',
+  remark VARCHAR(512) NOT NULL DEFAULT '',
+  cover VARCHAR(256) NOT NULL DEFAULT '',
+  postscript VARCHAR(512) NOT NULL DEFAULT '',
+  is_dynamic_data SMALLINT DEFAULT 0,
+  audit_status SMALLINT DEFAULT NULL,
+  extra VARCHAR(256) NOT NULL DEFAULT '',
+  sent SMALLINT NOT NULL DEFAULT 1,
+  way_type SMALLINT DEFAULT NULL,
+  number_of_shared INT NOT NULL DEFAULT 0,
+  number_of_retransmission INT NOT NULL DEFAULT 0
+);
+
+-- 83. infrastructure_push_content_extra
+CREATE TABLE infrastructure_push_content_extra (
+  id BIGSERIAL PRIMARY KEY,
+  push_content_id BIGINT NOT NULL DEFAULT 0,
+  routing_of_message VARCHAR(255) DEFAULT NULL,
+  user_department_name VARCHAR(255) DEFAULT NULL,
+  to_users TEXT,
+  to_user_areas TEXT,
+  to_user_label_ids TEXT,
+  to_users_for_restaurant TEXT,
+  content_of_areas TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 84. infrastructure_push_content_extra_new
+
+COMMENT ON TABLE infrastructure_push_content_extra IS '推送内容附加表';
+COMMENT ON COLUMN infrastructure_push_content_extra.content_of_areas IS '区域内容';
+COMMENT ON COLUMN infrastructure_push_content_extra.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_push_content_extra.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_push_content_extra.push_content_id IS '推送内容ID';
+COMMENT ON COLUMN infrastructure_push_content_extra.routing_of_message IS '消息路由，冗余数据';
+COMMENT ON COLUMN infrastructure_push_content_extra.to_user_areas IS '餐厅用户地区CODE数组';
+COMMENT ON COLUMN infrastructure_push_content_extra.to_user_label_ids IS '餐厅用户标签ID数组';
+COMMENT ON COLUMN infrastructure_push_content_extra.to_users IS '接收推送的用户信息';
+COMMENT ON COLUMN infrastructure_push_content_extra.to_users_for_restaurant IS '餐厅用户信息';
+COMMENT ON COLUMN infrastructure_push_content_extra.user_department_name IS '发送推送的用户的部门名称，冗余数据';
+
+CREATE TABLE infrastructure_push_content_extra_new (
+  id BIGSERIAL PRIMARY KEY,
+  push_content_id BIGINT NOT NULL DEFAULT 0,
+  routing_of_message VARCHAR(255) DEFAULT NULL,
+  user_department_name VARCHAR(255) DEFAULT NULL,
+  to_users VARCHAR(2048) DEFAULT NULL,
+  to_user_areas VARCHAR(2048) DEFAULT NULL,
+  to_user_label_ids VARCHAR(2048) DEFAULT NULL,
+  to_users_for_restaurant VARCHAR(2048) DEFAULT NULL,
+  content_of_areas VARCHAR(2048) DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 85. infrastructure_push_content_label_relation
+CREATE TABLE infrastructure_push_content_label_relation (
+  id BIGSERIAL PRIMARY KEY,
+  push_content_id BIGINT NOT NULL DEFAULT 0,
+  label_id BIGINT NOT NULL DEFAULT 0
+);
+
+CREATE INDEX idx_infrastructure_push_content_label_relation_push_content_id ON infrastructure_push_content_label_relation (push_content_id);
+
+-- 86. infrastructure_push_content_likes
+
+COMMENT ON TABLE infrastructure_push_content_label_relation IS '推送和标签关系表';
+COMMENT ON COLUMN infrastructure_push_content_label_relation.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_push_content_label_relation.label_id IS '公共标签ID';
+COMMENT ON COLUMN infrastructure_push_content_label_relation.push_content_id IS '推送内容ID';
+
+CREATE TABLE infrastructure_push_content_likes (
+  id BIGSERIAL PRIMARY KEY,
+  status SMALLINT NOT NULL DEFAULT 0,
+  push_content_id BIGINT NOT NULL DEFAULT 0,
+  from_user_id BIGINT NOT NULL DEFAULT 0,
+  user_id BIGINT NOT NULL DEFAULT 0,
+  user_real_name VARCHAR(128) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_infrastructure_push_content_likes_push_content_id ON infrastructure_push_content_likes (push_content_id);
+CREATE INDEX idx_infrastructure_push_content_likes_from_user_id ON infrastructure_push_content_likes (from_user_id);
+
+-- 87. infrastructure_push_content_read
+
+COMMENT ON TABLE infrastructure_push_content_likes IS '推送内容点赞表';
+COMMENT ON COLUMN infrastructure_push_content_likes.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_push_content_likes.from_user_id IS '内容发出用户ID';
+COMMENT ON COLUMN infrastructure_push_content_likes.status IS '点赞状态，0：默认值，1：取消点赞 - 当对同一推送取消点赞后再次点赞，只需要更改该值';
+COMMENT ON COLUMN infrastructure_push_content_likes.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_push_content_likes.user_id IS '点赞用户ID';
+COMMENT ON COLUMN infrastructure_push_content_likes.user_real_name IS '点赞用户的真实姓名，冗余数据';
+
+CREATE TABLE infrastructure_push_content_read (
+  id BIGSERIAL PRIMARY KEY,
+  push_content_id BIGINT NOT NULL DEFAULT 0,
+  from_user_id BIGINT NOT NULL DEFAULT 0,
+  user_id BIGINT NOT NULL DEFAULT 0,
+  user_real_name VARCHAR(128) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  ip_address VARCHAR(255) DEFAULT NULL
+);
+
+CREATE INDEX idx_infrastructure_push_content_read_push_content_id ON infrastructure_push_content_read (push_content_id);
+CREATE INDEX idx_infrastructure_push_content_read_from_user_id ON infrastructure_push_content_read (from_user_id);
+
+-- 88. infrastructure_push_content_record
+
+COMMENT ON TABLE infrastructure_push_content_read IS '推送内容阅读表';
+COMMENT ON COLUMN infrastructure_push_content_read.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_push_content_read.from_user_id IS '内容发出用户ID';
+COMMENT ON COLUMN infrastructure_push_content_read.ip_address IS 'IP地址';
+COMMENT ON COLUMN infrastructure_push_content_read.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_push_content_read.user_id IS '阅读用户ID';
+COMMENT ON COLUMN infrastructure_push_content_read.user_real_name IS '阅读用户的真实姓名，冗余数据';
+
+CREATE TABLE infrastructure_push_content_record (
+  id BIGSERIAL PRIMARY KEY,
+  type SMALLINT NOT NULL DEFAULT 0,
+  push_content_id BIGINT NOT NULL DEFAULT 0,
+  content_group_id BIGINT NOT NULL DEFAULT 0,
+  content_ids VARCHAR(255) NOT NULL DEFAULT '',
+  from_user_id BIGINT NOT NULL DEFAULT 0,
+  from_user_real_name VARCHAR(128) NOT NULL DEFAULT '',
+  user_id BIGINT NOT NULL DEFAULT 0,
+  mark_read_at TIMESTAMP NULL DEFAULT NULL,
+  user_real_name VARCHAR(128) DEFAULT '',
+  label_ids VARCHAR(512) DEFAULT '',
+  audit_status SMALLINT DEFAULT NULL,
+  title VARCHAR(128) DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  retransmission_postscript VARCHAR(512) DEFAULT NULL,
+  retransmission_user_id BIGINT DEFAULT NULL,
+  retransmission_user_real_name VARCHAR(128) DEFAULT NULL
+);
+
+CREATE INDEX idx_infrastructure_push_content_record_push_content_id ON infrastructure_push_content_record (push_content_id);
+CREATE INDEX idx_infrastructure_push_content_record_user_id ON infrastructure_push_content_record (user_id);
+
+-- 89. infrastructure_push_content_retweets
+
+COMMENT ON TABLE infrastructure_push_content_record IS '推送内容接收用户';
+COMMENT ON COLUMN infrastructure_push_content_record.audit_status IS '审核状态，冗余数据';
+COMMENT ON COLUMN infrastructure_push_content_record.content_group_id IS '内容组ID；冗余数据';
+COMMENT ON COLUMN infrastructure_push_content_record.content_ids IS '内容ID数组文本，以英文逗号,分割；冗余数据';
+COMMENT ON COLUMN infrastructure_push_content_record.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_push_content_record.deleted_at IS '删除/撤回的时间';
+COMMENT ON COLUMN infrastructure_push_content_record.from_user_id IS '发送推送的用户ID，冗余数据';
+COMMENT ON COLUMN infrastructure_push_content_record.from_user_real_name IS '发送推送的用户真实姓名，冗余数据';
+COMMENT ON COLUMN infrastructure_push_content_record.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_push_content_record.label_ids IS '标签ID数组文本，以英文逗号,分割；冗余数据';
+COMMENT ON COLUMN infrastructure_push_content_record.mark_read_at IS '已读的时间';
+COMMENT ON COLUMN infrastructure_push_content_record.push_content_id IS '推送内容ID';
+COMMENT ON COLUMN infrastructure_push_content_record.retransmission_postscript IS '转推附言';
+COMMENT ON COLUMN infrastructure_push_content_record.retransmission_user_id IS '转推用户ID';
+COMMENT ON COLUMN infrastructure_push_content_record.retransmission_user_real_name IS '转推用户真实姓名';
+COMMENT ON COLUMN infrastructure_push_content_record.title IS '推送标题，冗余数据';
+COMMENT ON COLUMN infrastructure_push_content_record.type IS '推送内容类型，冗余数据';
+COMMENT ON COLUMN infrastructure_push_content_record.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_push_content_record.user_id IS '接收的用户ID';
+COMMENT ON COLUMN infrastructure_push_content_record.user_real_name IS '接收的用户真实姓名，冗余数据';
+
+CREATE TABLE infrastructure_push_content_retweets (
+  id BIGSERIAL PRIMARY KEY,
+  push_content_id BIGINT NOT NULL DEFAULT 0,
+  from_user_id BIGINT NOT NULL DEFAULT 0,
+  user_id BIGINT NOT NULL DEFAULT 0,
+  user_real_name VARCHAR(128) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+);
+
+CREATE INDEX infrastructure_push_content_retweets_push_content_id ON infrastructure_push_content_retweets (push_content_id);
+CREATE INDEX infrastructure_push_content_retweets_from_user_id ON infrastructure_push_content_retweets (from_user_id);
+
+-- 90. infrastructure_push_content_shares
+CREATE TABLE infrastructure_push_content_shares (
+  id BIGSERIAL PRIMARY KEY,
+  push_content_id BIGINT NOT NULL DEFAULT 0,
+  from_user_id BIGINT NOT NULL DEFAULT 0,
+  user_id BIGINT NOT NULL DEFAULT 0,
+  user_real_name VARCHAR(128) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  secret_key VARCHAR(256) DEFAULT NULL,
+  status SMALLINT DEFAULT 0
+);
+
+CREATE INDEX infrastructure_push_content_shares_from_user_id ON infrastructure_push_content_shares (from_user_id);
+CREATE INDEX infrastructure_push_content_shares_push_content_id ON infrastructure_push_content_shares (push_content_id);
+
+-- 91. infrastructure_push_content_statistics
+
+COMMENT ON COLUMN infrastructure_push_content_shares.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_push_content_shares.from_user_id IS '来源用户id';
+COMMENT ON COLUMN infrastructure_push_content_shares.id IS '自增id';
+COMMENT ON COLUMN infrastructure_push_content_shares.push_content_id IS '推送内容id';
+COMMENT ON COLUMN infrastructure_push_content_shares.secret_key IS '秘钥';
+COMMENT ON COLUMN infrastructure_push_content_shares.status IS '0：默认状态 1：分享成功';
+COMMENT ON COLUMN infrastructure_push_content_shares.user_id IS '用户id';
+COMMENT ON COLUMN infrastructure_push_content_shares.user_real_name IS '用户真实名称';
+
+CREATE TABLE infrastructure_push_content_statistics (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL DEFAULT 0,
+  way SMALLINT NOT NULL DEFAULT 0,
+  type SMALLINT NOT NULL DEFAULT 0,
+  type_value BIGINT NOT NULL DEFAULT 0,
+  statistics INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT idx_infrastructure_push_content_statistics_uni_qhdata_stx_00b20a UNIQUE (way, user_id, type, type_value)
+);
+
+CREATE INDEX idx_qhdata_stxz_infrastructure_push_content_statistics_user_id ON infrastructure_push_content_statistics (user_id);
+
+-- 92. infrastructure_push_content_sync_log
+
+COMMENT ON TABLE infrastructure_push_content_statistics IS '推送统计表';
+COMMENT ON COLUMN infrastructure_push_content_statistics.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_push_content_statistics.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_push_content_statistics.statistics IS '统计数';
+COMMENT ON COLUMN infrastructure_push_content_statistics.type IS '类型，0：类型、1：标签、2：创建人（推送人）';
+COMMENT ON COLUMN infrastructure_push_content_statistics.type_value IS '类型值';
+COMMENT ON COLUMN infrastructure_push_content_statistics.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_push_content_statistics.user_id IS '用户ID';
+COMMENT ON COLUMN infrastructure_push_content_statistics.way IS '推送方式';
+
+CREATE TABLE infrastructure_push_content_sync_log (
+  id BIGSERIAL PRIMARY KEY,
+  channel SMALLINT NOT NULL DEFAULT 0,
+  status SMALLINT NOT NULL DEFAULT 0,
+  retries SMALLINT NOT NULL DEFAULT 0,
+  push_content_id BIGINT NOT NULL DEFAULT 0,
+  push_record_id BIGINT NOT NULL DEFAULT 0,
+  feedback VARCHAR(512) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_infrastructure_push_content_sync_log_push_content_id ON infrastructure_push_content_sync_log (push_content_id);
+
+-- 93. infrastructure_sensitive_word_import_log
+
+COMMENT ON TABLE infrastructure_push_content_sync_log IS '推送同步日志';
+COMMENT ON COLUMN infrastructure_push_content_sync_log.channel IS '推送渠道';
+COMMENT ON COLUMN infrastructure_push_content_sync_log.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_push_content_sync_log.feedback IS '推送反馈';
+COMMENT ON COLUMN infrastructure_push_content_sync_log.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_push_content_sync_log.push_content_id IS '推送内容ID';
+COMMENT ON COLUMN infrastructure_push_content_sync_log.push_record_id IS '推送记录ID';
+COMMENT ON COLUMN infrastructure_push_content_sync_log.retries IS '重试次数';
+COMMENT ON COLUMN infrastructure_push_content_sync_log.status IS '状态';
+COMMENT ON COLUMN infrastructure_push_content_sync_log.updated_at IS '更新时间';
+
+CREATE TABLE infrastructure_sensitive_word_import_log (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(100) DEFAULT NULL,
+  status BIGINT DEFAULT 0,
+  type SMALLINT DEFAULT NULL,
+  version INT DEFAULT NULL,
+  created_by BIGINT DEFAULT NULL,
+  updated_by BIGINT DEFAULT NULL,
+  deleted_by BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 94. infrastructure_sensitive_word_manage
+
+COMMENT ON TABLE infrastructure_sensitive_word_import_log IS '敏感词导入更新记录';
+COMMENT ON COLUMN infrastructure_sensitive_word_import_log.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_sensitive_word_import_log.created_by IS '创建者';
+COMMENT ON COLUMN infrastructure_sensitive_word_import_log.deleted_at IS '删除时间';
+COMMENT ON COLUMN infrastructure_sensitive_word_import_log.deleted_by IS '删除者';
+COMMENT ON COLUMN infrastructure_sensitive_word_import_log.id IS '自增ID';
+COMMENT ON COLUMN infrastructure_sensitive_word_import_log.name IS '敏感词名称';
+COMMENT ON COLUMN infrastructure_sensitive_word_import_log.status IS '敏感词状态 1：启用  0： 不启用';
+COMMENT ON COLUMN infrastructure_sensitive_word_import_log.type IS '类型  新增：1  更新：2';
+COMMENT ON COLUMN infrastructure_sensitive_word_import_log.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_sensitive_word_import_log.updated_by IS '修改者';
+COMMENT ON COLUMN infrastructure_sensitive_word_import_log.version IS '导入版本';
+
+CREATE TABLE infrastructure_sensitive_word_manage (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(100) DEFAULT NULL,
+  status BIGINT DEFAULT 0,
+  version INT DEFAULT NULL,
+  created_by BIGINT DEFAULT NULL,
+  updated_by BIGINT DEFAULT NULL,
+  deleted_by BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 95. infrastructure_used_collection_folder
+
+COMMENT ON TABLE infrastructure_sensitive_word_manage IS '敏感词管理';
+COMMENT ON COLUMN infrastructure_sensitive_word_manage.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_sensitive_word_manage.created_by IS '创建者';
+COMMENT ON COLUMN infrastructure_sensitive_word_manage.deleted_at IS '删除时间';
+COMMENT ON COLUMN infrastructure_sensitive_word_manage.deleted_by IS '删除者';
+COMMENT ON COLUMN infrastructure_sensitive_word_manage.id IS '自增ID';
+COMMENT ON COLUMN infrastructure_sensitive_word_manage.name IS '敏感词名称';
+COMMENT ON COLUMN infrastructure_sensitive_word_manage.status IS '敏感词状态 1：启用  0： 不启用';
+COMMENT ON COLUMN infrastructure_sensitive_word_manage.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_sensitive_word_manage.updated_by IS '修改者';
+COMMENT ON COLUMN infrastructure_sensitive_word_manage.version IS '导入版本';
+
+CREATE TABLE infrastructure_used_collection_folder (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL DEFAULT 0,
+  collection_id BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_infrastructure_used_collection_folder_user_id ON infrastructure_used_collection_folder (user_id);
+
+-- 切换模式
+
+COMMENT ON TABLE infrastructure_used_collection_folder IS '使用过的收藏文件夹表';
+COMMENT ON COLUMN infrastructure_used_collection_folder.collection_id IS '收藏ID';
+COMMENT ON COLUMN infrastructure_used_collection_folder.created_at IS '创建时间';
+COMMENT ON COLUMN infrastructure_used_collection_folder.deleted_at IS '删除时间';
+COMMENT ON COLUMN infrastructure_used_collection_folder.id IS '主键ID';
+COMMENT ON COLUMN infrastructure_used_collection_folder.updated_at IS '更新时间';
+COMMENT ON COLUMN infrastructure_used_collection_folder.user_id IS '用户ID';
+
+SET SCHEMA 'qhdata_stxz_macro_search';
+
+-- 96. template
+CREATE TABLE template (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  name VARCHAR(60) NOT NULL,
+  period_type SMALLINT NOT NULL,
+  index_codes TEXT,
+  index_names TEXT,
+  area_codes TEXT,
+  area_names TEXT,
+  start_time VARCHAR(10) DEFAULT NULL,
+  end_time VARCHAR(10) DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  query_by SMALLINT DEFAULT NULL,
+  area_config TEXT
+);
+
+-- 97. upload_record
+CREATE TABLE upload_record (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT DEFAULT NULL,
+  occur_period VARCHAR(10) DEFAULT NULL,
+  period_type VARCHAR(20) DEFAULT NULL,
+  data_source VARCHAR(20) DEFAULT NULL,
+  data_requirement VARCHAR(20) DEFAULT NULL,
+  data_update_time VARCHAR(20) DEFAULT NULL,
+  file_name VARCHAR(100) DEFAULT NULL,
+  status SMALLINT DEFAULT NULL,
+  file_uri TEXT,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  user_name VARCHAR(50) DEFAULT NULL,
+  user_roles TEXT
+);
+
+-- 切换模式
+SET SCHEMA 'qhdata_stxz_report';
+
+-- 98. occur_period_convert
+CREATE TABLE occur_period_convert (
+  id BIGSERIAL PRIMARY KEY,
+  collection_id BIGINT NOT NULL,
+  type SMALLINT NOT NULL,
+  column_id BIGINT NOT NULL,
+  column_name VARCHAR(50) NOT NULL,
+  copy_from BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+);
+
+CREATE INDEX idx_qhdata_stxz_graph_occur_period_convert_collection_id ON occur_period_convert (collection_id);
+
+-- 99. report
+CREATE TABLE report (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(45) NOT NULL,
+  parent_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  priority BIGINT NOT NULL DEFAULT 0,
+  manager_id BIGINT NOT NULL,
+  type SMALLINT DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  report_name VARCHAR(50) DEFAULT NULL,
+  copy_from BIGINT DEFAULT 0,
+  is_publish SMALLINT DEFAULT 0,
+  approval_status SMALLINT DEFAULT 0,
+  report_content TEXT,
+  time_granule SMALLINT DEFAULT NULL,
+  specific_time VARCHAR(50) DEFAULT NULL,
+  version INT DEFAULT 1,
+  is_generate SMALLINT DEFAULT 0,
+  dynamic_config TEXT,
+  cover_url VARCHAR(200) DEFAULT NULL,
+  is_latest SMALLINT DEFAULT 0,
+);
+
+CREATE INDEX report_parent_id ON report (parent_id);
+
+-- 100. report_copy_detail
+CREATE TABLE report_copy_detail (
+  id BIGSERIAL PRIMARY KEY,
+  task_id BIGINT DEFAULT NULL,
+  resource VARCHAR(50) DEFAULT NULL,
+  resource_id BIGINT DEFAULT NULL,
+  type VARCHAR(10) DEFAULT NULL,
+  name VARCHAR(50) DEFAULT NULL,
+  result VARCHAR(255) DEFAULT NULL,
+  status SMALLINT DEFAULT NULL,
+  remark VARCHAR(255) DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 101. report_copy_task
+
+COMMENT ON TABLE report_copy_detail IS '报表复制详情表';
+COMMENT ON COLUMN report_copy_detail.created_at IS '创建时间';
+COMMENT ON COLUMN report_copy_detail.deleted_at IS '删除时间';
+COMMENT ON COLUMN report_copy_detail.id IS '主键ID';
+COMMENT ON COLUMN report_copy_detail.name IS '组件名称(SHEET名称)';
+COMMENT ON COLUMN report_copy_detail.remark IS '备注';
+COMMENT ON COLUMN report_copy_detail.resource IS '资源组件标识';
+COMMENT ON COLUMN report_copy_detail.resource_id IS '资源组件ID';
+COMMENT ON COLUMN report_copy_detail.result IS '结果JSON';
+COMMENT ON COLUMN report_copy_detail.status IS '状态：0-初始化，1-待执行，2-执行中，3-执行成功，4-执行失败';
+COMMENT ON COLUMN report_copy_detail.task_id IS '导出任务ID';
+COMMENT ON COLUMN report_copy_detail.type IS '资源组件类型：GRAPH-图表，FORM-表单';
+COMMENT ON COLUMN report_copy_detail.updated_at IS '更新时间';
+
+CREATE TABLE report_copy_task (
+  id BIGSERIAL PRIMARY KEY,
+  special_id BIGINT DEFAULT NULL,
+  node_id BIGINT DEFAULT NULL,
+  user_id BIGINT DEFAULT NULL,
+  progress SMALLINT DEFAULT NULL,
+  remark VARCHAR(50) DEFAULT NULL,
+  status SMALLINT DEFAULT 0,
+  executor_time BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 102. report_dynamic_text_input_config
+
+COMMENT ON TABLE report_copy_task IS '报表复制任务表';
+COMMENT ON COLUMN report_copy_task.created_at IS '创建时间';
+COMMENT ON COLUMN report_copy_task.deleted_at IS '删除时间';
+COMMENT ON COLUMN report_copy_task.executor_time IS '执行时间(毫秒)';
+COMMENT ON COLUMN report_copy_task.id IS '主键ID';
+COMMENT ON COLUMN report_copy_task.node_id IS '节点ID';
+COMMENT ON COLUMN report_copy_task.progress IS '进度';
+COMMENT ON COLUMN report_copy_task.remark IS '备注';
+COMMENT ON COLUMN report_copy_task.special_id IS '专题ID';
+COMMENT ON COLUMN report_copy_task.status IS '状态：0-未开始，1-待执行，2-执行中，3-执行成功，4-执行失败，5-已完成';
+COMMENT ON COLUMN report_copy_task.updated_at IS '更新时间';
+COMMENT ON COLUMN report_copy_task.user_id IS '用户ID';
+
+CREATE TABLE report_dynamic_text_input_config (
+  id BIGSERIAL PRIMARY KEY,
+  node_id BIGINT DEFAULT NULL,
+  special_id BIGINT DEFAULT NULL,
+  topic_id BIGINT DEFAULT NULL,
+  type SMALLINT DEFAULT NULL,
+  group_config TEXT,
+  index_config TEXT,
+  occur_period_field_id BIGINT DEFAULT NULL,
+  occur_period_field VARCHAR(50) DEFAULT NULL,
+  time_granule SMALLINT DEFAULT NULL,
+  default_time VARCHAR(100) DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  copy_from BIGINT DEFAULT NULL,
+  instance_id BIGINT DEFAULT NULL,
+  table_id BIGINT DEFAULT NULL
+);
+
+-- 103. report_dynamic_text_params
+
+COMMENT ON TABLE report_dynamic_text_input_config IS '动态文本报告参数入参';
+COMMENT ON COLUMN report_dynamic_text_input_config.copy_from IS '复制来源';
+COMMENT ON COLUMN report_dynamic_text_input_config.created_at IS '创建时间';
+COMMENT ON COLUMN report_dynamic_text_input_config.default_time IS '默认时间';
+COMMENT ON COLUMN report_dynamic_text_input_config.deleted_at IS '删除时间';
+COMMENT ON COLUMN report_dynamic_text_input_config.group_config IS '分组配置';
+COMMENT ON COLUMN report_dynamic_text_input_config.id IS '自增ID';
+COMMENT ON COLUMN report_dynamic_text_input_config.index_config IS '指标配置';
+COMMENT ON COLUMN report_dynamic_text_input_config.instance_id IS '数据源实例ID';
+COMMENT ON COLUMN report_dynamic_text_input_config.node_id IS '节点ID';
+COMMENT ON COLUMN report_dynamic_text_input_config.occur_period_field IS '数据期字段';
+COMMENT ON COLUMN report_dynamic_text_input_config.occur_period_field_id IS '数据期字段ID';
+COMMENT ON COLUMN report_dynamic_text_input_config.special_id IS '专题ID';
+COMMENT ON COLUMN report_dynamic_text_input_config.table_id IS '数据表ID';
+COMMENT ON COLUMN report_dynamic_text_input_config.time_granule IS '时间颗粒度（1：年，2：季，3：月）';
+COMMENT ON COLUMN report_dynamic_text_input_config.topic_id IS '主题ID';
+COMMENT ON COLUMN report_dynamic_text_input_config.type IS '参数类型';
+COMMENT ON COLUMN report_dynamic_text_input_config.updated_at IS '修改时间';
+
+CREATE TABLE report_dynamic_text_params (
+  id BIGSERIAL PRIMARY KEY,
+  node_id BIGINT DEFAULT NULL,
+  special_id BIGINT DEFAULT NULL,
+  topic_id BIGINT DEFAULT NULL,
+  dynamic_text_id BIGINT DEFAULT NULL,
+  name VARCHAR(50) DEFAULT NULL,
+  type SMALLINT DEFAULT NULL,
+  dimension_type SMALLINT DEFAULT NULL,
+  input_config_id BIGINT DEFAULT NULL,
+  input_group_config TEXT,
+  input_index_config TEXT,
+  output_config TEXT,
+  occur_period_field_id BIGINT DEFAULT NULL,
+  occur_period_field VARCHAR(50) DEFAULT NULL,
+  time_granule SMALLINT DEFAULT NULL,
+  default_time VARCHAR(100) DEFAULT NULL,
+  data TEXT,
+  show_data TEXT,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  copy_from BIGINT DEFAULT NULL,
+  exception_text VARCHAR(150) DEFAULT NULL,
+  hash VARCHAR(20) DEFAULT NULL,
+  instance_id BIGINT DEFAULT -1,
+  table_id BIGINT DEFAULT 0,
+  db_type VARCHAR(50) DEFAULT NULL
+);
+
+-- 104. report_dynamic_text_results
+
+COMMENT ON TABLE report_dynamic_text_params IS '动态文本参数表';
+COMMENT ON COLUMN report_dynamic_text_params.copy_from IS '复制来源';
+COMMENT ON COLUMN report_dynamic_text_params.created_at IS '创建时间';
+COMMENT ON COLUMN report_dynamic_text_params.data IS '文本数据';
+COMMENT ON COLUMN report_dynamic_text_params.db_type IS '数据库类型；来自数据服务MYSQL，STARROCKS，DM，KINGBASE';
+COMMENT ON COLUMN report_dynamic_text_params.default_time IS '默认时间';
+COMMENT ON COLUMN report_dynamic_text_params.deleted_at IS '删除时间';
+COMMENT ON COLUMN report_dynamic_text_params.dimension_type IS '维度类型（取值类型或者对比类型中的细分类型）';
+COMMENT ON COLUMN report_dynamic_text_params.dynamic_text_id IS '动态文本ID';
+COMMENT ON COLUMN report_dynamic_text_params.exception_text IS '异常文本';
+COMMENT ON COLUMN report_dynamic_text_params.hash IS '动态参数哈希值';
+COMMENT ON COLUMN report_dynamic_text_params.id IS '自增ID';
+COMMENT ON COLUMN report_dynamic_text_params.input_config_id IS '入参配置ID';
+COMMENT ON COLUMN report_dynamic_text_params.input_group_config IS '入参分组配置';
+COMMENT ON COLUMN report_dynamic_text_params.input_index_config IS '入参指标配置';
+COMMENT ON COLUMN report_dynamic_text_params.instance_id IS '数据源实例ID';
+COMMENT ON COLUMN report_dynamic_text_params.name IS '参数名称';
+COMMENT ON COLUMN report_dynamic_text_params.node_id IS '节点ID';
+COMMENT ON COLUMN report_dynamic_text_params.occur_period_field IS '数据期字段';
+COMMENT ON COLUMN report_dynamic_text_params.occur_period_field_id IS '数据期字段ID';
+COMMENT ON COLUMN report_dynamic_text_params.output_config IS '出参配置';
+COMMENT ON COLUMN report_dynamic_text_params.show_data IS '文本展示数据';
+COMMENT ON COLUMN report_dynamic_text_params.special_id IS '专题ID';
+COMMENT ON COLUMN report_dynamic_text_params.table_id IS '数据表ID';
+COMMENT ON COLUMN report_dynamic_text_params.time_granule IS '时间颗粒度（1：年，2：季，3：月）';
+COMMENT ON COLUMN report_dynamic_text_params.topic_id IS '主题ID';
+COMMENT ON COLUMN report_dynamic_text_params.type IS '参数类型';
+COMMENT ON COLUMN report_dynamic_text_params.updated_at IS '修改时间';
+
+CREATE TABLE report_dynamic_text_results (
+  id BIGSERIAL PRIMARY KEY,
+  status BIGINT DEFAULT NULL,
+  text_param_id BIGINT DEFAULT NULL,
+  condition_hash VARCHAR(500) DEFAULT NULL,
+  data TEXT,
+  expired_time TIMESTAMP NULL DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  message VARCHAR(255) DEFAULT NULL,
+  period_value VARCHAR(50) DEFAULT NULL,
+  dynamic_condition TEXT,
+  exec_time INT DEFAULT NULL,
+  batch_id BIGINT DEFAULT NULL
+);
+
+CREATE INDEX idx_report_dynamic_text_results_text_param_id ON report_dynamic_text_results (text_param_id);
+CREATE INDEX idx_report_dynamic_text_results_text_condition_hash_param_id ON report_dynamic_text_results (condition_hash, text_param_id);
+
+-- 105. report_export_detail
+
+COMMENT ON TABLE report_dynamic_text_results IS '动态文本任务结果表';
+COMMENT ON COLUMN report_dynamic_text_results.batch_id IS '批次ID，用于强刷批量插入';
+COMMENT ON COLUMN report_dynamic_text_results.condition_hash IS '条件HASH';
+COMMENT ON COLUMN report_dynamic_text_results.data IS '结果';
+COMMENT ON COLUMN report_dynamic_text_results.dynamic_condition IS '筛选条件';
+COMMENT ON COLUMN report_dynamic_text_results.exec_time IS '动态查数执行时间';
+COMMENT ON COLUMN report_dynamic_text_results.expired_time IS '结果过期时间';
+COMMENT ON COLUMN report_dynamic_text_results.message IS '异常信息';
+COMMENT ON COLUMN report_dynamic_text_results.period_value IS '数据期值';
+COMMENT ON COLUMN report_dynamic_text_results.status IS '任务状态：0，待刷新；1，刷新中；2，刷新成功；3，刷新失败；';
+COMMENT ON COLUMN report_dynamic_text_results.text_param_id IS '参数表ID';
+
+CREATE TABLE report_export_detail (
+  id BIGSERIAL PRIMARY KEY,
+  resource VARCHAR(50) DEFAULT NULL,
+  name VARCHAR(50) DEFAULT NULL,
+  task_id BIGINT DEFAULT NULL,
+  type VARCHAR(10) DEFAULT NULL,
+  query_dto TEXT,
+  config TEXT,
+  data TEXT,
+  is_dynamic SMALLINT DEFAULT NULL,
+  status SMALLINT DEFAULT NULL,
+  file_uri TEXT,
+  remark VARCHAR(500) DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  need_pic SMALLINT DEFAULT NULL,
+  pic_uri TEXT
+);
+
+-- 106. report_export_task
+
+COMMENT ON TABLE report_export_detail IS '专题导出明细';
+COMMENT ON COLUMN report_export_detail.config IS '组件配置';
+COMMENT ON COLUMN report_export_detail.data IS '静态数据';
+COMMENT ON COLUMN report_export_detail.file_uri IS '文件uri minIO';
+COMMENT ON COLUMN report_export_detail.is_dynamic IS '是否动态查数';
+COMMENT ON COLUMN report_export_detail.name IS '资源名称';
+COMMENT ON COLUMN report_export_detail.need_pic IS '组件是否需要图片';
+COMMENT ON COLUMN report_export_detail.pic_uri IS '图片URI MINIO地址';
+COMMENT ON COLUMN report_export_detail.query_dto IS '动态查数dto';
+COMMENT ON COLUMN report_export_detail.remark IS '备注';
+COMMENT ON COLUMN report_export_detail.resource IS '资源标识';
+COMMENT ON COLUMN report_export_detail.status IS '状态';
+COMMENT ON COLUMN report_export_detail.task_id IS '任务id';
+COMMENT ON COLUMN report_export_detail.type IS '资源类型';
+
+CREATE TABLE report_export_task (
+  id BIGSERIAL PRIMARY KEY,
+  special_id BIGINT DEFAULT NULL,
+  node_id BIGINT DEFAULT NULL,
+  user_id BIGINT DEFAULT NULL,
+  name VARCHAR(50) DEFAULT NULL,
+  host VARCHAR(50) DEFAULT NULL,
+  uri TEXT,
+  progress SMALLINT DEFAULT NULL,
+  remark VARCHAR(500) DEFAULT NULL,
+  status SMALLINT DEFAULT 0,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 107. report_history
+
+COMMENT ON TABLE report_export_task IS '专题导出';
+COMMENT ON COLUMN report_export_task.name IS '专题-节点名称';
+COMMENT ON COLUMN report_export_task.node_id IS '节点id';
+COMMENT ON COLUMN report_export_task.progress IS '进度条';
+COMMENT ON COLUMN report_export_task.remark IS '备注';
+COMMENT ON COLUMN report_export_task.special_id IS '专题id';
+COMMENT ON COLUMN report_export_task.status IS '状态';
+COMMENT ON COLUMN report_export_task.uri IS 'minIO 文件地址';
+COMMENT ON COLUMN report_export_task.user_id IS '用户id';
+
+CREATE TABLE report_history (
+  id BIGSERIAL PRIMARY KEY,
+  report_id BIGINT NOT NULL,
+  name VARCHAR(45) NOT NULL,
+  user_id BIGINT NOT NULL,
+  priority BIGINT NOT NULL DEFAULT 0,
+  manager_id BIGINT NOT NULL,
+  report_name VARCHAR(50) DEFAULT NULL,
+  report_content TEXT,
+  time_granule SMALLINT DEFAULT NULL,
+  specific_time VARCHAR(50) DEFAULT NULL,
+  copy_from BIGINT DEFAULT 0,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  version INT DEFAULT NULL,
+  dynamic_config TEXT,
+  cover_url VARCHAR(200) DEFAULT NULL,
+  is_latest SMALLINT DEFAULT NULL,
+);
+
+CREATE INDEX report_history_version ON report_history (version);
+CREATE INDEX report_id ON report_history (report_id);
+
+-- 108. report_node
+CREATE TABLE report_node (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(200) NOT NULL,
+  special_id BIGINT NOT NULL,
+  parent_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  config_json TEXT,
+  source_num INT DEFAULT NULL,
+  priority INT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  table_ids VARCHAR(2048) DEFAULT NULL,
+  type SMALLINT DEFAULT 1,
+  node_icon VARCHAR(255) DEFAULT NULL,
+  pc_show SMALLINT DEFAULT NULL,
+  mobile_show SMALLINT DEFAULT NULL,
+  common_json TEXT,
+  page_jumps_type SMALLINT DEFAULT NULL,
+  open_way SMALLINT DEFAULT NULL,
+  page_jumps_special_id BIGINT DEFAULT NULL,
+  page_jumps_menu_id BIGINT DEFAULT NULL,
+  page_jumps_url VARCHAR(4000) DEFAULT NULL,
+  page_jumps_provider_type VARCHAR(32) DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_report_report_node_special_id ON report_node (special_id);
+
+-- 109. report_node_filter
+
+COMMENT ON TABLE report_node IS '主题报告-页面节点表';
+COMMENT ON COLUMN report_node.common_json IS '节点通用设置';
+COMMENT ON COLUMN report_node.config_json IS '页面配置JSON';
+COMMENT ON COLUMN report_node.created_at IS '创建时间';
+COMMENT ON COLUMN report_node.deleted_at IS '删除时间';
+COMMENT ON COLUMN report_node.mobile_show IS '移动端显示，1：显示，0：不显示';
+COMMENT ON COLUMN report_node.name IS '名称';
+COMMENT ON COLUMN report_node.node_icon IS '节点图标';
+COMMENT ON COLUMN report_node.open_way IS '打开方式';
+COMMENT ON COLUMN report_node.page_jumps_menu_id IS '菜单ID，即节点ID';
+COMMENT ON COLUMN report_node.page_jumps_provider_type IS '页面跳转厂商类型';
+COMMENT ON COLUMN report_node.page_jumps_special_id IS '专题ID';
+COMMENT ON COLUMN report_node.page_jumps_type IS '页面跳转类型';
+COMMENT ON COLUMN report_node.page_jumps_url IS '页面跳转地址';
+COMMENT ON COLUMN report_node.parent_id IS '父级节点ID';
+COMMENT ON COLUMN report_node.pc_show IS 'pc 端显示，1：显示 0：不显示';
+COMMENT ON COLUMN report_node.priority IS '顺序';
+COMMENT ON COLUMN report_node.source_num IS '图表资源数';
+COMMENT ON COLUMN report_node.special_id IS '专题ID';
+COMMENT ON COLUMN report_node.table_ids IS '表id';
+COMMENT ON COLUMN report_node.type IS '节点类型，1：页面，2：文件夹';
+COMMENT ON COLUMN report_node.updated_at IS '更新时间';
+COMMENT ON COLUMN report_node.user_id IS '用户ID';
+
+CREATE TABLE report_node_filter (
+  id BIGSERIAL PRIMARY KEY,
+  node_id BIGINT NOT NULL,
+  filter_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_report_report_node_filter_node_id ON report_node_filter (node_id);
+
+-- 110. report_node_log
+
+COMMENT ON TABLE report_node_filter IS '筛选器关联页面表';
+COMMENT ON COLUMN report_node_filter.created_at IS '创建时间';
+COMMENT ON COLUMN report_node_filter.deleted_at IS '删除时间';
+COMMENT ON COLUMN report_node_filter.filter_id IS '筛选器ID';
+COMMENT ON COLUMN report_node_filter.id IS '主键ID';
+COMMENT ON COLUMN report_node_filter.node_id IS '页面ID';
+COMMENT ON COLUMN report_node_filter.updated_at IS '修改时间';
+COMMENT ON COLUMN report_node_filter.user_id IS '用户ID';
+
+CREATE TABLE report_node_log (
+  id BIGSERIAL PRIMARY KEY,
+  type SMALLINT NOT NULL,
+  config_json TEXT,
+  obj_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_report_report_node_log_obj_id ON report_node_log (obj_id);
+
+-- 111. report_node_record
+
+COMMENT ON TABLE report_node_log IS '用于记录编辑页面及弹窗的日志';
+COMMENT ON COLUMN report_node_log.config_json IS '配置JSON';
+COMMENT ON COLUMN report_node_log.created_at IS '创建时间';
+COMMENT ON COLUMN report_node_log.deleted_at IS '删除时间';
+COMMENT ON COLUMN report_node_log.id IS '主键ID';
+COMMENT ON COLUMN report_node_log.obj_id IS '页面、弹窗ID';
+COMMENT ON COLUMN report_node_log.type IS '类型：1 页面 2 弹窗';
+COMMENT ON COLUMN report_node_log.updated_at IS '更新时间';
+COMMENT ON COLUMN report_node_log.user_id IS '用户ID';
+
+CREATE TABLE report_node_record (
+  id BIGSERIAL PRIMARY KEY,
+  node_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  record_json TEXT,
+  real_name VARCHAR(255) DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_report_report_node_record_node_id ON report_node_record (node_id);
+
+-- 112. report_node_window
+
+COMMENT ON TABLE report_node_record IS '主题报告-页面节点弹窗表';
+COMMENT ON COLUMN report_node_record.created_at IS '创建时间';
+COMMENT ON COLUMN report_node_record.deleted_at IS '删除时间';
+COMMENT ON COLUMN report_node_record.node_id IS '页面ID';
+COMMENT ON COLUMN report_node_record.real_name IS '操作人姓名';
+COMMENT ON COLUMN report_node_record.record_json IS '操作记录JSON';
+COMMENT ON COLUMN report_node_record.updated_at IS '更新时间';
+COMMENT ON COLUMN report_node_record.user_id IS '操作人ID';
+
+CREATE TABLE report_node_window (
+  id BIGSERIAL PRIMARY KEY,
+  node_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  config_json TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_report_report_node_window_node_id ON report_node_window (node_id);
+
+-- 113. report_replace_detail
+
+COMMENT ON TABLE report_node_window IS '主题报告-页面节点弹窗表';
+COMMENT ON COLUMN report_node_window.config_json IS '页面配置JSON';
+COMMENT ON COLUMN report_node_window.created_at IS '创建时间';
+COMMENT ON COLUMN report_node_window.deleted_at IS '删除时间';
+COMMENT ON COLUMN report_node_window.node_id IS '页面ID';
+COMMENT ON COLUMN report_node_window.updated_at IS '更新时间';
+COMMENT ON COLUMN report_node_window.user_id IS '用户ID';
+
+CREATE TABLE report_replace_detail (
+  id BIGSERIAL PRIMARY KEY,
+  task_id BIGINT NOT NULL,
+  resource VARCHAR(50) NOT NULL,
+  type VARCHAR(50) NOT NULL,
+  name VARCHAR(100) DEFAULT NULL,
+  is_finished SMALLINT DEFAULT 0,
+  retries SMALLINT DEFAULT 0,
+  source_table BIGINT NOT NULL,
+  target_table BIGINT NOT NULL,
+  target_db BIGINT DEFAULT NULL,
+  source_fields TEXT,
+  target_fields TEXT,
+  status SMALLINT NOT NULL,
+  origin TEXT,
+  result TEXT,
+  config TEXT,
+  remark TEXT,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 114. report_replace_task
+
+COMMENT ON TABLE report_replace_detail IS '替换进度表';
+COMMENT ON COLUMN report_replace_detail.config IS '前端自存自取配置';
+COMMENT ON COLUMN report_replace_detail.origin IS '原配置 不同类型的不一样';
+COMMENT ON COLUMN report_replace_detail.remark IS '备注';
+COMMENT ON COLUMN report_replace_detail.resource IS '资源组件id';
+COMMENT ON COLUMN report_replace_detail.result IS '替换结果';
+COMMENT ON COLUMN report_replace_detail.source_fields IS '源字段列表';
+COMMENT ON COLUMN report_replace_detail.source_table IS '原表id';
+COMMENT ON COLUMN report_replace_detail.status IS '状态';
+COMMENT ON COLUMN report_replace_detail.target_db IS '目标db';
+COMMENT ON COLUMN report_replace_detail.target_fields IS '字段映射关系';
+COMMENT ON COLUMN report_replace_detail.target_table IS '替换的id';
+COMMENT ON COLUMN report_replace_detail.task_id IS '任务id';
+COMMENT ON COLUMN report_replace_detail.type IS '组件类型 图表 报表 指标';
+
+CREATE TABLE report_replace_task (
+  id BIGSERIAL PRIMARY KEY,
+  special_id BIGINT DEFAULT NULL,
+  node_id BIGINT DEFAULT NULL,
+  status SMALLINT DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 115. report_resource
+
+COMMENT ON TABLE report_replace_task IS '专题数据源替换任务表';
+COMMENT ON COLUMN report_replace_task.node_id IS '节点id';
+COMMENT ON COLUMN report_replace_task.special_id IS '专题id';
+COMMENT ON COLUMN report_replace_task.status IS '0：待执行  1：执行中  2：执行完成  3：调度中';
+
+CREATE TABLE report_resource (
+  id BIGSERIAL PRIMARY KEY,
+  report_id BIGINT DEFAULT NULL,
+  resource_id BIGINT DEFAULT NULL,
+  resource_data TEXT,
+  is_dynamic SMALLINT DEFAULT NULL,
+  copy_from BIGINT DEFAULT 0,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  version INT DEFAULT 1,
+  resource_type SMALLINT DEFAULT NULL,
+  static_data TEXT
+);
+
+-- 116. report_resource_history
+CREATE TABLE report_resource_history (
+  id BIGSERIAL PRIMARY KEY,
+  report_id BIGINT DEFAULT NULL,
+  resource_id BIGINT DEFAULT NULL,
+  resource_data TEXT,
+  is_dynamic SMALLINT DEFAULT NULL,
+  copy_from BIGINT DEFAULT 0,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  version INT DEFAULT NULL,
+  resource_type SMALLINT DEFAULT NULL,
+  report_resource_id BIGINT DEFAULT NULL,
+  static_data TEXT
+);
+
+CREATE INDEX report_resource_history_version ON report_resource_history (version);
+
+-- 117. report_share
+CREATE TABLE report_share (
+  id BIGSERIAL PRIMARY KEY,
+  report_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  parent_id BIGINT NOT NULL DEFAULT 0
+);
+
+-- 118. report_special
+CREATE TABLE report_special (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  topic_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  status INT NOT NULL DEFAULT 0,
+  common_json TEXT,
+  cover_url VARCHAR(200) DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  table_type SMALLINT DEFAULT NULL,
+  table_id BIGINT DEFAULT NULL,
+  special_type SMALLINT DEFAULT 0
+);
+
+CREATE INDEX idx_qhdata_stxz_report_report_special_topic_id ON report_special (topic_id);
+
+-- 119. report_special_audit
+
+COMMENT ON TABLE report_special IS '主题报告-专题表';
+COMMENT ON COLUMN report_special.common_json IS '通用设置';
+COMMENT ON COLUMN report_special.cover_url IS '封面';
+COMMENT ON COLUMN report_special.created_at IS '创建时间';
+COMMENT ON COLUMN report_special.deleted_at IS '删除时间';
+COMMENT ON COLUMN report_special.name IS '名称';
+COMMENT ON COLUMN report_special.special_type IS '专题类型，0：固定尺寸 1：跨平台自适应';
+COMMENT ON COLUMN report_special.status IS '状态 0：未发布 1：审核中 2：驳回 3：已发布';
+COMMENT ON COLUMN report_special.table_id IS '数据表id';
+COMMENT ON COLUMN report_special.table_type IS '表类型，0：我的收藏 1：数据表';
+COMMENT ON COLUMN report_special.topic_id IS '主题ID';
+COMMENT ON COLUMN report_special.updated_at IS '更新时间';
+COMMENT ON COLUMN report_special.user_id IS '用户ID';
+
+CREATE TABLE report_special_audit (
+  id BIGSERIAL PRIMARY KEY,
+  special_id DECIMAL(20,0) NOT NULL,
+  user_id DECIMAL(20,0) NOT NULL,
+  type INT NOT NULL DEFAULT 0,
+  comments VARCHAR(200) NOT NULL,
+  priority SMALLINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_report_report_special_audit_special_id ON report_special_audit (special_id);
+
+-- 120. report_topic
+
+COMMENT ON TABLE report_special_audit IS '主题报告-审核表';
+COMMENT ON COLUMN report_special_audit.comments IS '备注，如驳回理由';
+COMMENT ON COLUMN report_special_audit.created_at IS '创建时间';
+COMMENT ON COLUMN report_special_audit.deleted_at IS '删除时间';
+COMMENT ON COLUMN report_special_audit.priority IS '优先级';
+COMMENT ON COLUMN report_special_audit.special_id IS '专题ID';
+COMMENT ON COLUMN report_special_audit.type IS '类型 0：待审核 1：通过 2：驳回';
+COMMENT ON COLUMN report_special_audit.updated_at IS '更新时间';
+COMMENT ON COLUMN report_special_audit.user_id IS '用户ID';
+
+CREATE TABLE report_topic (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(45) NOT NULL,
+  parent_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  priority BIGINT NOT NULL DEFAULT 0,
+  manger_id BIGINT NOT NULL,
+  type SMALLINT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_report_report_topic_parent_id ON report_topic (parent_id);
+
+-- 121. report_topic_share
+
+COMMENT ON TABLE report_topic IS '主题报告-主题目录表';
+COMMENT ON COLUMN report_topic.created_at IS '创建时间';
+COMMENT ON COLUMN report_topic.deleted_at IS '删除时间';
+COMMENT ON COLUMN report_topic.manger_id IS '管理人ID';
+COMMENT ON COLUMN report_topic.name IS '文件夹名称';
+COMMENT ON COLUMN report_topic.parent_id IS '父级ID';
+COMMENT ON COLUMN report_topic.priority IS '排序值，从大到小排序';
+COMMENT ON COLUMN report_topic.type IS '类型 类型（1：文件夹，2：主题）';
+COMMENT ON COLUMN report_topic.updated_at IS '更新时间';
+COMMENT ON COLUMN report_topic.user_id IS '用户ID';
+
+CREATE TABLE report_topic_share (
+  id BIGSERIAL PRIMARY KEY,
+  topic_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  parent_id BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 122. report_window_filter
+
+COMMENT ON COLUMN report_topic_share.parent_id IS '父级ID';
+COMMENT ON COLUMN report_topic_share.topic_id IS '主题ID';
+COMMENT ON COLUMN report_topic_share.user_id IS '被共享人ID';
+
+CREATE TABLE report_window_filter (
+  id BIGSERIAL PRIMARY KEY,
+  window_id BIGINT NOT NULL,
+  filter_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 123. resource_refers
+
+COMMENT ON TABLE report_window_filter IS '筛选器关联弹窗表';
+COMMENT ON COLUMN report_window_filter.created_at IS '创建时间';
+COMMENT ON COLUMN report_window_filter.deleted_at IS '删除时间';
+COMMENT ON COLUMN report_window_filter.filter_id IS '筛选器ID';
+COMMENT ON COLUMN report_window_filter.id IS '主键ID';
+COMMENT ON COLUMN report_window_filter.updated_at IS '修改时间';
+COMMENT ON COLUMN report_window_filter.user_id IS '用户ID';
+COMMENT ON COLUMN report_window_filter.window_id IS '弹窗ID';
+
+CREATE TABLE resource_refers (
+  id BIGSERIAL PRIMARY KEY,
+  node_id BIGINT NOT NULL,
+  special_id BIGINT NOT NULL,
+  window_id BIGINT NOT NULL DEFAULT 0,
+  resource VARCHAR(50) NOT NULL,
+  type SMALLINT NOT NULL,
+  resource_id BIGINT NOT NULL,
+  parent_id BIGINT DEFAULT NULL,
+  config VARCHAR(500) DEFAULT NULL,
+  version BIGINT DEFAULT NULL,
+  table_ids VARCHAR(255) DEFAULT NULL,
+  module SMALLINT NOT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 切换模式
+
+COMMENT ON TABLE resource_refers IS '专题节点资源血缘关系';
+COMMENT ON COLUMN resource_refers.config IS '资源前端配置';
+COMMENT ON COLUMN resource_refers.module IS '模块';
+COMMENT ON COLUMN resource_refers.node_id IS '节点ID';
+COMMENT ON COLUMN resource_refers.parent_id IS '资源父级ID';
+COMMENT ON COLUMN resource_refers.resource IS '资源组件哈希';
+COMMENT ON COLUMN resource_refers.resource_id IS '资源ID';
+COMMENT ON COLUMN resource_refers.special_id IS '专题ID';
+COMMENT ON COLUMN resource_refers.table_ids IS '使用到的表IDS';
+COMMENT ON COLUMN resource_refers.type IS '资源类型';
+COMMENT ON COLUMN resource_refers.version IS '节点批次版本 用于ABA更新删除记录';
+COMMENT ON COLUMN resource_refers.window_id IS '弹窗ID';
+
+SET SCHEMA 'qhdata_stxz_text_report';
+
+-- 124. auto_report
+CREATE TABLE auto_report (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(256) NOT NULL,
+  parent_id BIGINT NOT NULL DEFAULT 0,
+  occur_period VARCHAR(20) DEFAULT NULL,
+  time_format_v2 VARCHAR(50) DEFAULT NULL,
+  template_id BIGINT NOT NULL,
+  template_version BIGINT DEFAULT NULL,
+  publish_at TIMESTAMP NULL DEFAULT NULL,
+  user_id BIGINT NOT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  type SMALLINT DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  display_content_enum SMALLINT DEFAULT NULL,
+  occur_period_formatted VARCHAR(32) DEFAULT NULL,
+  report_uri VARCHAR(256) DEFAULT NULL
+);
+
+-- 125. auto_template
+
+COMMENT ON TABLE auto_report IS '自动化报告';
+COMMENT ON COLUMN auto_report.display_content_enum IS '数据期颗粒度';
+COMMENT ON COLUMN auto_report.name IS '报告名称';
+COMMENT ON COLUMN auto_report.occur_period IS '数据期';
+COMMENT ON COLUMN auto_report.occur_period_formatted IS '数据期格式化后的值';
+COMMENT ON COLUMN auto_report.parent_id IS '上级目录ID';
+COMMENT ON COLUMN auto_report.publish_at IS '发布时间';
+COMMENT ON COLUMN auto_report.report_uri IS 'MINIO文件地址';
+COMMENT ON COLUMN auto_report.template_id IS '模板ID';
+COMMENT ON COLUMN auto_report.template_version IS '模板版本号';
+COMMENT ON COLUMN auto_report.time_format_v2 IS '数据期格式化枚举';
+COMMENT ON COLUMN auto_report.type IS '1文件夹 2报告';
+COMMENT ON COLUMN auto_report.user_id IS '用户ID';
+
+CREATE TABLE auto_template (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(256) DEFAULT NULL,
+  user_id BIGINT DEFAULT NULL,
+  parent_id BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  type SMALLINT DEFAULT NULL,
+  priority BIGINT DEFAULT 0,
+  version BIGINT DEFAULT 0
+);
+
+-- 126. auto_template_extra
+
+COMMENT ON TABLE auto_template IS '自动化报告模板';
+COMMENT ON COLUMN auto_template.name IS '模板名称';
+COMMENT ON COLUMN auto_template.parent_id IS '上级ID';
+COMMENT ON COLUMN auto_template.priority IS '排序值 从小到大';
+COMMENT ON COLUMN auto_template.type IS '1文件夹 2报告模板';
+COMMENT ON COLUMN auto_template.user_id IS '用户ID';
+
+CREATE TABLE auto_template_extra (
+  id BIGSERIAL PRIMARY KEY,
+  template_id BIGINT NOT NULL,
+  user_id BIGINT DEFAULT NULL,
+  user_real_name VARCHAR(100) DEFAULT NULL,
+  version BIGINT DEFAULT 0,
+  html TEXT,
+  resource_map TEXT,
+  content VARCHAR(512) DEFAULT NULL,
+  status SMALLINT DEFAULT 1,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+COMMENT ON TABLE auto_template_extra IS '模板版本内容表';
+COMMENT ON COLUMN auto_template_extra.id IS '自增id';
+COMMENT ON COLUMN auto_template_extra.template_id IS '模板id';
+COMMENT ON COLUMN auto_template_extra.user_id IS '用户id';
+COMMENT ON COLUMN auto_template_extra.user_real_name IS '用户真实姓名';
+COMMENT ON COLUMN auto_template_extra.version IS '模板版本号 倒序最新一条';
+COMMENT ON COLUMN auto_template_extra.html IS '富文本内容 含占位符';
+COMMENT ON COLUMN auto_template_extra.resource_map IS '占位符基础配置';
+COMMENT ON COLUMN auto_template_extra.content IS '版本内容';
+COMMENT ON COLUMN auto_template_extra.status IS '模板状态 1保存中 2生效 3历史版本';
+COMMENT ON COLUMN auto_template_extra.created_at IS '创建时间';
+COMMENT ON COLUMN auto_template_extra.updated_at IS '更新时间';
+COMMENT ON COLUMN auto_template_extra.deleted_at IS '删除时间';
+
+CREATE UNIQUE INDEX template_extra_version ON auto_template_extra (template_id, version);
+CREATE INDEX idx_auto_template_extra_template_id ON auto_template_extra (template_id);
+
+-- 127. auto_template_global_resource
+CREATE TABLE auto_template_global_resource (
+  id BIGSERIAL PRIMARY KEY,
+  template_id BIGINT DEFAULT NULL,
+  version BIGINT DEFAULT NULL,
+  resource BIGINT DEFAULT NULL,
+  resource_type SMALLINT DEFAULT NULL,
+  config TEXT,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  value TEXT
+);
+
+-- 128. auto_template_resource
+
+COMMENT ON TABLE auto_template_global_resource IS '模板全局资源';
+COMMENT ON COLUMN auto_template_global_resource.config IS '资源配置';
+COMMENT ON COLUMN auto_template_global_resource.resource IS '资源HASH';
+COMMENT ON COLUMN auto_template_global_resource.resource_type IS '资源类型';
+COMMENT ON COLUMN auto_template_global_resource.template_id IS '模板ID';
+COMMENT ON COLUMN auto_template_global_resource.value IS '资源配置值';
+COMMENT ON COLUMN auto_template_global_resource.version IS '版本';
+
+CREATE TABLE auto_template_resource (
+  id BIGSERIAL PRIMARY KEY,
+  template_id BIGINT NOT NULL,
+  version BIGINT NOT NULL,
+  resource BIGINT NOT NULL,
+  config TEXT,
+  resource_type SMALLINT DEFAULT NULL,
+  module SMALLINT DEFAULT NULL,
+  relation_id BIGINT DEFAULT NULL,
+  relation_parent BIGINT DEFAULT NULL,
+  table_id BIGINT DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+-- 129. data_option
+
+COMMENT ON TABLE auto_template_resource IS '自动化报告模板资源表 一对多';
+COMMENT ON COLUMN auto_template_resource.config IS '资源配置信息';
+COMMENT ON COLUMN auto_template_resource.module IS '模块类型';
+COMMENT ON COLUMN auto_template_resource.relation_id IS '关联模块ID';
+COMMENT ON COLUMN auto_template_resource.relation_parent IS '关联模块的上级ID';
+COMMENT ON COLUMN auto_template_resource.resource IS '资源ID 占位符KEY';
+COMMENT ON COLUMN auto_template_resource.resource_type IS '资源类型';
+COMMENT ON COLUMN auto_template_resource.table_id IS '资源使用的数据表ID';
+COMMENT ON COLUMN auto_template_resource.template_id IS '模板ID';
+COMMENT ON COLUMN auto_template_resource.version IS '模板版本';
+
+CREATE TABLE data_option (
+  id BIGSERIAL PRIMARY KEY,
+  config TEXT,
+  user_id BIGINT NOT NULL,
+  source SMALLINT DEFAULT NULL,
+  source_id BIGINT DEFAULT NULL,
+  static_text TEXT,
+  time_granule SMALLINT DEFAULT NULL,
+  option_date TEXT,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  sub_source_id BIGINT DEFAULT NULL,
+  extra VARCHAR(255) DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_text_report_data_option_source ON data_option (source);
+CREATE INDEX idx_qhdata_stxz_text_report_data_option_source_id ON data_option (source_id);
+CREATE INDEX idx_qhdata_stxz_text_report_data_option_sub_source_id ON data_option (sub_source_id);
+
+-- 130. dynamic_resource
+
+COMMENT ON TABLE data_option IS '数据观点表';
+COMMENT ON COLUMN data_option.config IS '数据观点配置';
+COMMENT ON COLUMN data_option.created_at IS '创建时间';
+COMMENT ON COLUMN data_option.deleted_at IS '删除时间';
+COMMENT ON COLUMN data_option.extra IS '模块额外信息';
+COMMENT ON COLUMN data_option.id IS '自增ID';
+COMMENT ON COLUMN data_option.option_date IS '数据观点时间期，JSON格式';
+COMMENT ON COLUMN data_option.source IS '来源模块（1：敏捷分析）';
+COMMENT ON COLUMN data_option.source_id IS '来源模块ID';
+COMMENT ON COLUMN data_option.static_text IS '静态数据观点文本';
+COMMENT ON COLUMN data_option.sub_source_id IS '来源模块下的子模块ID';
+COMMENT ON COLUMN data_option.time_granule IS '时间颗粒度（1：年，2：季，3：月）';
+COMMENT ON COLUMN data_option.updated_at IS '更新时间';
+COMMENT ON COLUMN data_option.user_id IS '用户ID';
+
+CREATE TABLE dynamic_resource (
+  id BIGSERIAL PRIMARY KEY,
+  resource_id BIGINT NOT NULL,
+  dynamic_condition TEXT,
+  condition_hash VARCHAR(255) DEFAULT NULL,
+  static_text TEXT,
+  status SMALLINT DEFAULT NULL,
+  expired_time TIMESTAMP NULL DEFAULT NULL,
+  time_granule SMALLINT DEFAULT NULL,
+  option_date TEXT,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_text_report_dynamic_resource_resource_id ON dynamic_resource (resource_id);
+
+-- 131. report
+
+COMMENT ON TABLE dynamic_resource IS '动态资源数据表';
+COMMENT ON COLUMN dynamic_resource.condition_hash IS '资源条件查数HASH';
+COMMENT ON COLUMN dynamic_resource.created_at IS '创建时间';
+COMMENT ON COLUMN dynamic_resource.deleted_at IS '删除时间';
+COMMENT ON COLUMN dynamic_resource.dynamic_condition IS '接口入参传过来的查询条件配置';
+COMMENT ON COLUMN dynamic_resource.expired_time IS '过期时间';
+COMMENT ON COLUMN dynamic_resource.id IS '自增ID';
+COMMENT ON COLUMN dynamic_resource.option_date IS '数据观点时间期，JSON格式';
+COMMENT ON COLUMN dynamic_resource.resource_id IS '报告资源表的ID';
+COMMENT ON COLUMN dynamic_resource.static_text IS '静态数据观点文本';
+COMMENT ON COLUMN dynamic_resource.status IS '资源状态（0：待刷新，1：刷新中，2：刷新成功，3刷新失败）';
+COMMENT ON COLUMN dynamic_resource.time_granule IS '时间颗粒度（1：年，2：季，3：月）';
+COMMENT ON COLUMN dynamic_resource.updated_at IS '更新时间';
+
+CREATE TABLE report (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(45) NOT NULL,
+  parent_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  priority BIGINT NOT NULL DEFAULT 0,
+  manager_id BIGINT NOT NULL,
+  type SMALLINT DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  report_name VARCHAR(50) DEFAULT NULL,
+  copy_from BIGINT DEFAULT 0,
+  is_publish SMALLINT DEFAULT 0,
+  approval_status SMALLINT DEFAULT 0,
+  report_content TEXT,
+  time_granule SMALLINT DEFAULT NULL,
+  specific_time VARCHAR(50) DEFAULT NULL,
+  version INT DEFAULT 1,
+  is_generate SMALLINT DEFAULT 0,
+  dynamic_config TEXT,
+  cover_url VARCHAR(200) DEFAULT NULL,
+  is_latest SMALLINT DEFAULT 0
+);
+
+CREATE INDEX idx_qhdata_stxz_text_report_report_parent_id ON report (parent_id);
+
+-- 132. report_history
+
+COMMENT ON TABLE report IS '文本报告模板表';
+COMMENT ON COLUMN report.approval_status IS '审核状态（0：未审核 1：审核中 2：审核通过 3：驳回）';
+COMMENT ON COLUMN report.copy_from IS '复制来源';
+COMMENT ON COLUMN report.cover_url IS '文本报告推送封面URL';
+COMMENT ON COLUMN report.created_at IS '创建时间';
+COMMENT ON COLUMN report.deleted_at IS '删除时间';
+COMMENT ON COLUMN report.dynamic_config IS '动态参数配置（里面保存资源占位符和资源ID的映射关系）';
+COMMENT ON COLUMN report.id IS '主键ID';
+COMMENT ON COLUMN report.is_generate IS '是否生成过（0：未生成，1：已生成）';
+COMMENT ON COLUMN report.is_latest IS '报告是否配置了最新数据期（0：否  1：是）';
+COMMENT ON COLUMN report.is_publish IS '是否发布（0：未发布 1：已发布）';
+COMMENT ON COLUMN report.manager_id IS '管理人ID';
+COMMENT ON COLUMN report.name IS '文件夹名称';
+COMMENT ON COLUMN report.parent_id IS '父级ID';
+COMMENT ON COLUMN report.priority IS '排序值，从大到小排序';
+COMMENT ON COLUMN report.report_content IS '报告文本纯文本+资源占位符';
+COMMENT ON COLUMN report.report_name IS '文本报告名称';
+COMMENT ON COLUMN report.specific_time IS '下拉框选择的具体时间（LATEST：最新数据期, XXX：其他具体数据期）';
+COMMENT ON COLUMN report.time_granule IS '时间颗粒度（1：年，2：季，3：月）';
+COMMENT ON COLUMN report.type IS '类型 类型（1：文件夹，2：模板）';
+COMMENT ON COLUMN report.updated_at IS '更新时间';
+COMMENT ON COLUMN report.user_id IS '用户ID';
+COMMENT ON COLUMN report.version IS '版本号';
+
+CREATE TABLE report_history (
+  id BIGSERIAL PRIMARY KEY,
+  report_id BIGINT NOT NULL,
+  name VARCHAR(45) NOT NULL,
+  user_id BIGINT NOT NULL,
+  priority BIGINT NOT NULL DEFAULT 0,
+  manager_id BIGINT NOT NULL,
+  report_name VARCHAR(50) DEFAULT NULL,
+  report_content TEXT,
+  time_granule SMALLINT DEFAULT NULL,
+  specific_time VARCHAR(50) DEFAULT NULL,
+  copy_from BIGINT DEFAULT 0,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  version INT DEFAULT NULL,
+  dynamic_config TEXT,
+  cover_url VARCHAR(200) DEFAULT NULL,
+  is_latest SMALLINT DEFAULT NULL
+);
+
+CREATE INDEX idx_qhdata_stxz_text_report_report_history_report_id ON report_history (report_id);
+CREATE INDEX idx_qhdata_stxz_text_report_report_history_version ON report_history (version);
+
+-- 133. report_resource
+
+COMMENT ON TABLE report_history IS '文本报告历史';
+COMMENT ON COLUMN report_history.copy_from IS '复制来源';
+COMMENT ON COLUMN report_history.cover_url IS '文本报告推送封面地址';
+COMMENT ON COLUMN report_history.created_at IS '创建时间';
+COMMENT ON COLUMN report_history.deleted_at IS '删除时间';
+COMMENT ON COLUMN report_history.dynamic_config IS '动态参数配置（里面保存资源占位符和资源ID的映射关系）';
+COMMENT ON COLUMN report_history.id IS '主键ID';
+COMMENT ON COLUMN report_history.is_latest IS '是否设置了最新数据期（0：否 1：是）';
+COMMENT ON COLUMN report_history.manager_id IS '管理人ID';
+COMMENT ON COLUMN report_history.name IS '文件夹名称';
+COMMENT ON COLUMN report_history.priority IS '排序值，从大到小排序';
+COMMENT ON COLUMN report_history.report_content IS '报告文本纯文本+资源占位符';
+COMMENT ON COLUMN report_history.report_id IS '报告ID';
+COMMENT ON COLUMN report_history.report_name IS '文本报告名称';
+COMMENT ON COLUMN report_history.specific_time IS '下拉框选择的具体时间（LATEST：最新数据期, XXX：其他具体数据期）';
+COMMENT ON COLUMN report_history.time_granule IS '时间颗粒度（1：年，2：季，3：月）';
+COMMENT ON COLUMN report_history.updated_at IS '更新时间';
+COMMENT ON COLUMN report_history.user_id IS '用户ID';
+COMMENT ON COLUMN report_history.version IS '版本号';
+
+CREATE TABLE report_resource (
+  id BIGSERIAL PRIMARY KEY,
+  report_id BIGINT DEFAULT NULL,
+  resource_id BIGINT DEFAULT NULL,
+  resource_data TEXT,
+  is_dynamic SMALLINT DEFAULT NULL,
+  copy_from BIGINT DEFAULT 0,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  version INT DEFAULT 1,
+  resource_type SMALLINT DEFAULT NULL,
+  static_data TEXT
+);
+
+CREATE INDEX idx_qhdata_stxz_text_report_report_resource_report_id ON report_resource (report_id);
+CREATE INDEX idx_qhdata_stxz_text_report_report_resource_resource_id ON report_resource (resource_id);
+
+-- 134. report_resource_history
+
+COMMENT ON TABLE report_resource IS '报告资源表';
+COMMENT ON COLUMN report_resource.copy_from IS '复制来源';
+COMMENT ON COLUMN report_resource.created_at IS '创建时间';
+COMMENT ON COLUMN report_resource.deleted_at IS '删除时间';
+COMMENT ON COLUMN report_resource.id IS '自增ID';
+COMMENT ON COLUMN report_resource.is_dynamic IS '是否是动态资源（0：否，1：是）';
+COMMENT ON COLUMN report_resource.report_id IS '报告ID';
+COMMENT ON COLUMN report_resource.resource_data IS '资源数据';
+COMMENT ON COLUMN report_resource.resource_id IS '原始资源ID，如果是数据观点,，这里就是数据观点表ID，如果是其他资源，这里就是其他资源表的ID';
+COMMENT ON COLUMN report_resource.resource_type IS '资源类型（1：数据观点，2：动态参数，3：图表）';
+COMMENT ON COLUMN report_resource.static_data IS '静态数据';
+COMMENT ON COLUMN report_resource.updated_at IS '更新时间';
+COMMENT ON COLUMN report_resource.version IS '版本号';
+
+CREATE TABLE report_resource_history (
+  id BIGSERIAL PRIMARY KEY,
+  report_id BIGINT DEFAULT NULL,
+  resource_id BIGINT DEFAULT NULL,
+  resource_data TEXT,
+  is_dynamic SMALLINT DEFAULT NULL,
+  copy_from BIGINT DEFAULT 0,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  version INT DEFAULT NULL,
+  resource_type SMALLINT DEFAULT NULL,
+  report_resource_id BIGINT DEFAULT NULL,
+  static_data TEXT
+);
+
+CREATE INDEX idx_qhdata_stxz_text_report_report_resource_history_version ON report_resource_history (version);
+CREATE INDEX idx_qhdata_stxz_text_report_report_resource_history_report_id ON report_resource_history (report_id);
+CREATE INDEX idx_report_resource_history_idx_qhdata_stxz_text_report_r_57c3b0 ON report_resource_history (report_resource_id);
+
+-- 135. report_share
+
+COMMENT ON TABLE report_resource_history IS '报告资源表';
+COMMENT ON COLUMN report_resource_history.copy_from IS '复制来源';
+COMMENT ON COLUMN report_resource_history.created_at IS '创建时间';
+COMMENT ON COLUMN report_resource_history.deleted_at IS '删除时间';
+COMMENT ON COLUMN report_resource_history.id IS '自增ID';
+COMMENT ON COLUMN report_resource_history.is_dynamic IS '是否是动态资源（0：否，1：是）';
+COMMENT ON COLUMN report_resource_history.report_id IS '报告ID';
+COMMENT ON COLUMN report_resource_history.report_resource_id IS '报告资源表ID';
+COMMENT ON COLUMN report_resource_history.resource_data IS '资源数据';
+COMMENT ON COLUMN report_resource_history.resource_id IS '原始资源ID，如果是数据观点,，这里就是数据观点表ID，如果是其他资源，这里就是其他资源表的ID';
+COMMENT ON COLUMN report_resource_history.resource_type IS '资源类型（1：文本报告，2：动态参数，3：图表）';
+COMMENT ON COLUMN report_resource_history.static_data IS '静态数据';
+COMMENT ON COLUMN report_resource_history.updated_at IS '更新时间';
+COMMENT ON COLUMN report_resource_history.version IS '版本号';
+
+CREATE TABLE report_share (
+  id BIGSERIAL PRIMARY KEY,
+  report_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
+  parent_id BIGINT NOT NULL DEFAULT 0
+);
+
+CREATE INDEX idx_qhdata_stxz_text_report_report_share_parent_id ON report_share (parent_id);
+CREATE INDEX idx_qhdata_stxz_text_report_report_share_report_id ON report_share (report_id);
+
+COMMENT ON COLUMN report_share.created_at IS '创建时间';
+COMMENT ON COLUMN report_share.deleted_at IS '删除时间';
+COMMENT ON COLUMN report_share.id IS '主键ID';
+COMMENT ON COLUMN report_share.parent_id IS '父亲ID';
+COMMENT ON COLUMN report_share.report_id IS '模板ID';
+COMMENT ON COLUMN report_share.updated_at IS '更新时间';
+COMMENT ON COLUMN report_share.user_id IS '用户ID';

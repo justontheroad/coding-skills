@@ -10,7 +10,7 @@ CREATE TABLE `analysis_default_modules` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_analysis_default_modules_idx_qhdata_stxz_agile_analys_924b22` (`analysis_directories_objs_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11458 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏捷分析-模块的默认图形';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏捷分析-模块的默认图形';
 
 
 -- qhdata_stxz_agile_analysis.analysis_directories_objs definition
@@ -32,7 +32,7 @@ CREATE TABLE `analysis_directories_objs` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `idx_analysis_directories_objs_idx_qhdata_stxz_agile_analy_4f6411` (`parent_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4292 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏捷分析-文件夹和模板表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏捷分析-文件夹和模板表';
 
 
 -- qhdata_stxz_agile_analysis.analysis_index_systems definition
@@ -47,7 +47,7 @@ CREATE TABLE `analysis_index_systems` (
   `is_default` tinyint(4) NOT NULL DEFAULT '0' COMMENT '是否默认指标库（敏捷分析单独库）： 0，否；1，是；',
   PRIMARY KEY (`id`),
   KEY `idx_analysis_index_systems_idx_qhdata_stxz_agile_analysis_a2de10` (`analysis_directories_objs_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10122 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏捷分析-模板依赖的指标体系';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏捷分析-模板依赖的指标体系';
 
 
 -- qhdata_stxz_agile_analysis.analysis_indexes definition
@@ -72,7 +72,7 @@ CREATE TABLE `analysis_indexes` (
   `default_area` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '默认分析地区，json格式',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_agile_analysis_analysis_indexes_index_id` (`index_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=77095 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏捷分析-模块所使用的指标';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏捷分析-模块所使用的指标';
 
 
 -- qhdata_stxz_agile_analysis.analysis_indexes_override_page_configs definition
@@ -87,7 +87,7 @@ CREATE TABLE `analysis_indexes_override_page_configs` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- qhdata_stxz_agile_analysis.analysis_modules definition
@@ -116,7 +116,7 @@ CREATE TABLE `analysis_modules` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   `is_show_label` int(11) DEFAULT NULL COMMENT '是否显示数据标签：1显示 0不显示',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=73020 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='模板表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='模板表';
 
 
 -- qhdata_stxz_agile_analysis.analysis_modules_show_configs definition
@@ -132,7 +132,7 @@ CREATE TABLE `analysis_modules_show_configs` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `idx_analysis_modules_show_configs_idx_qhdata_stxz_agile_a_19a7d4` (`analysis_modules_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏捷分析-图表的展示配置';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏捷分析-图表的展示配置';
 
 
 -- qhdata_stxz_agile_analysis.analysis_override_configs definition
@@ -149,7 +149,7 @@ CREATE TABLE `analysis_override_configs` (
   `config_from_type` tinyint(4) DEFAULT NULL COMMENT '配置来源类型，1：分析稿、2：指标、3：图表',
   PRIMARY KEY (`id`),
   KEY `analysis_override_configs.index1` (`object_id`,`object_type`,`config_from_id`,`config_from_type`)
-) ENGINE=InnoDB AUTO_INCREMENT=161 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='可由非本人覆盖的配置';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='可由非本人覆盖的配置';
 
 
 -- qhdata_stxz_agile_analysis.analysis_user_view_index_system_update_records_log definition
@@ -163,7 +163,7 @@ CREATE TABLE `analysis_user_view_index_system_update_records_log` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=228 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 
@@ -182,7 +182,7 @@ CREATE TABLE `application_classify_manage` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `idx_application_classify_manage_idx_qhdata_stxz_data_rest_516e3e` (`id`,`priority`)
-) ENGINE=InnoDB AUTO_INCREMENT=76 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据应用分类管理表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据应用分类管理表';
 
 
 -- qhdata_stxz_data_restaurant.application_manage definition
@@ -208,7 +208,7 @@ CREATE TABLE `application_manage` (
   `deleted_by` bigint(20) DEFAULT NULL COMMENT '删除人',
   PRIMARY KEY (`id`),
   KEY `idx_application_manage_idx_qhdata_stxz_data_restaurant_ap_4e794d` (`id`,`priority`)
-) ENGINE=InnoDB AUTO_INCREMENT=140 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据应用表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据应用表';
 
 
 -- qhdata_stxz_data_restaurant.application_user_permission definition
@@ -222,7 +222,7 @@ CREATE TABLE `application_user_permission` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=355 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='权限表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='权限表';
 
 
 -- qhdata_stxz_data_restaurant.application_user_record definition
@@ -236,7 +236,7 @@ CREATE TABLE `application_user_record` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1031 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户读取记录';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户读取记录';
 
 
 
@@ -260,7 +260,7 @@ CREATE TABLE `dms_db` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   `schema_name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10448 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- qhdata_stxz_dms.dms_db_auth definition
@@ -276,7 +276,7 @@ CREATE TABLE `dms_db_auth` (
   `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10446 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据库权限用户';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据库权限用户';
 
 
 -- qhdata_stxz_dms.dms_db_manager definition
@@ -291,7 +291,7 @@ CREATE TABLE `dms_db_manager` (
   `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11076 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据库管理人';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据库管理人';
 
 
 -- qhdata_stxz_dms.dms_field definition
@@ -309,7 +309,7 @@ CREATE TABLE `dms_field` (
   `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=824463 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='字段表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='字段表';
 
 
 -- qhdata_stxz_dms.dms_instance definition
@@ -330,7 +330,7 @@ CREATE TABLE `dms_instance` (
   `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=312 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='实例表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='实例表';
 
 
 -- qhdata_stxz_dms.dms_table definition
@@ -346,7 +346,7 @@ CREATE TABLE `dms_table` (
   `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=62748 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据表';
 
 
 -- qhdata_stxz_dms.dms_table_filter definition
@@ -360,7 +360,7 @@ CREATE TABLE `dms_table_filter` (
   `updated_at` timestamp NULL DEFAULT NULL COMMENT '修改时间',
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10701 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='筛选器关联表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='筛选器关联表';
 
 
 
@@ -390,7 +390,7 @@ CREATE TABLE `drill_down_group` (
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_forms_drill_down_group_form_id` (`form_id`),
   KEY `idx_qhdata_stxz_forms_drill_down_group_template_id` (`template_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=226 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='下钻分组表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='下钻分组表';
 
 
 -- qhdata_stxz_forms.dynamic_resource definition
@@ -408,9 +408,9 @@ CREATE TABLE `dynamic_resource` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
-  UNIQUE KEY `id_90762908750000` (`id`),
+  PRIMARY KEY (`id`),
   KEY `idx_dynamic_resource_resource_id` (`resource_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- qhdata_stxz_forms.filter_conditions definition
@@ -436,7 +436,7 @@ CREATE TABLE `filter_conditions` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `condition_template` (`template_id`,`obj_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6056 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表筛选器';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表筛选器';
 
 
 -- qhdata_stxz_forms.form definition
@@ -469,7 +469,7 @@ CREATE TABLE `form` (
   PRIMARY KEY (`id`),
   KEY `idx_form_user_id_status` (`user_id`,`status`),
   KEY `idx_form_template_id` (`template_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3922 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表';
 
 
 -- qhdata_stxz_forms.form_dynamic definition
@@ -490,7 +490,7 @@ CREATE TABLE `form_dynamic` (
   `crosstab_special_config` longtext COLLATE utf8mb4_unicode_ci COMMENT '交叉表专题配置',
   PRIMARY KEY (`id`),
   KEY `idx_form_dynamic_form_id` (`form_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10426 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态报表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态报表';
 
 
 -- qhdata_stxz_forms.form_share definition
@@ -504,7 +504,7 @@ CREATE TABLE `form_share` (
   `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- qhdata_stxz_forms.template definition
@@ -534,7 +534,7 @@ CREATE TABLE `template` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_forms_template_parent_id` (`parent_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2638 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表模板表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表模板表';
 
 
 -- qhdata_stxz_forms.template_bak definition
@@ -560,7 +560,7 @@ CREATE TABLE `template_bak` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_forms_template_bak_parent_id` (`parent_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=432 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表模板表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表模板表';
 
 
 -- qhdata_stxz_forms.template_derived definition
@@ -585,7 +585,7 @@ CREATE TABLE `template_derived` (
   `field_desc` varchar(600) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '说明设置',
   `forewarning` longtext COLLATE utf8mb4_unicode_ci COMMENT '预警算法',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1238 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='派生指标临时保存信息';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='派生指标临时保存信息';
 
 
 -- qhdata_stxz_forms.template_derived_param definition
@@ -604,7 +604,7 @@ CREATE TABLE `template_derived_param` (
   `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10235 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='派生参数';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='派生参数';
 
 
 -- qhdata_stxz_forms.template_group definition
@@ -640,7 +640,7 @@ CREATE TABLE `template_group` (
   `index_label` tinyint(4) DEFAULT '0' COMMENT '指标标签 0: 当期值 1：累计值  默认当期值',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_forms_template_group_index_id` (`index_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=13641 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='分组表，保存分组信息与树形结构';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='分组表，保存分组信息与树形结构';
 
 
 -- qhdata_stxz_forms.template_group2 definition
@@ -669,9 +669,8 @@ CREATE TABLE `template_group2` (
   `copy_from` bigint(20) DEFAULT NULL,
   `total_column_extra` text COMMENT '合计配置',
   `total_column_from` bigint(20) DEFAULT NULL COMMENT '合计来源分组id',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `CONS134228243` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- qhdata_stxz_forms.template_index definition
@@ -704,7 +703,7 @@ CREATE TABLE `template_index` (
   `forewarning` longtext COLLATE utf8mb4_unicode_ci COMMENT '预警算法',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_forms_template_index_template_id` (`template_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6012 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='模板指标表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='模板指标表';
 
 
 -- qhdata_stxz_forms.template_result_column definition
@@ -736,7 +735,7 @@ CREATE TABLE `template_share` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   `parent_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '父亲ID',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 
@@ -767,7 +766,7 @@ CREATE TABLE `drill_down_group` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_graph_drill_down_group_collection_id` (`collection_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=808 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='下钻分组表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='下钻分组表';
 
 
 -- qhdata_stxz_graph.filter_conditions definition
@@ -793,7 +792,7 @@ CREATE TABLE `filter_conditions` (
   `field_id` bigint(20) DEFAULT '0' COMMENT '字段ID',
   PRIMARY KEY (`id`),
   KEY `condition_template` (`template_id`,`obj_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7759 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表筛选器';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表筛选器';
 
 
 -- qhdata_stxz_graph.graph definition
@@ -828,7 +827,7 @@ CREATE TABLE `graph` (
   `replace_data_source_copy` tinyint(4) DEFAULT '0' COMMENT '是否是主题报告替换数据源复制得到 1：是  0：否',
   PRIMARY KEY (`id`),
   KEY `graph_user_id` (`user_id`,`status`)
-) ENGINE=InnoDB AUTO_INCREMENT=10788 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='图表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='图表';
 
 
 -- qhdata_stxz_graph.graph_collection definition
@@ -856,7 +855,7 @@ CREATE TABLE `graph_collection` (
   `temporary_data` tinyint(4) DEFAULT '0' COMMENT '临时数据，1：临时数据 0：非临时数据；默认非临时数据',
   PRIMARY KEY (`id`),
   KEY `graph_collection_parent_id` (`parent_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5529 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表模板表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表模板表';
 
 
 -- qhdata_stxz_graph.graph_dynamic definition
@@ -877,7 +876,7 @@ CREATE TABLE `graph_dynamic` (
   `force_refresh` tinyint(4) DEFAULT '0' COMMENT '是否强制刷新数据 1：是  0：否',
   PRIMARY KEY (`id`),
   KEY `idx_graph_dynamic_graph_id` (`graph_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=30484 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态报表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态报表';
 
 
 -- qhdata_stxz_graph.graph_share definition
@@ -908,7 +907,7 @@ CREATE TABLE `occur_period_convert` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_graph_occur_period_convert_collection_id` (`collection_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=238 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='分组和数据期相互转换表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='分组和数据期相互转换表';
 
 
 -- qhdata_stxz_graph.template definition
@@ -941,7 +940,7 @@ CREATE TABLE `template` (
   `child_tag_name` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '子集标签名称',
   PRIMARY KEY (`id`),
   KEY `graph_parent_id` (`parent_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10819 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表模板表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表模板表';
 
 
 -- qhdata_stxz_graph.template_derived definition
@@ -965,7 +964,7 @@ CREATE TABLE `template_derived` (
   `unit_position` tinyint(4) DEFAULT '1' COMMENT '单位显示位置： 1 指标数值后方   2  指标名称后方',
   `unit_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '单位名称',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2206 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='派生指标临时保存信息';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='派生指标临时保存信息';
 
 
 -- qhdata_stxz_graph.template_derived_param definition
@@ -984,7 +983,7 @@ CREATE TABLE `template_derived_param` (
   `column_name` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段名称',
   `copy_from` bigint(20) DEFAULT NULL COMMENT '复制来源',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4540 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='派生参数';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='派生参数';
 
 
 -- qhdata_stxz_graph.template_group definition
@@ -1018,7 +1017,7 @@ CREATE TABLE `template_group` (
   `child_tags` longtext COLLATE utf8mb4_unicode_ci COMMENT '子集标签',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_graph_template_group_index_id` (`index_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=40224 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='分组表，保存分组信息与树形结构';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='分组表，保存分组信息与树形结构';
 
 
 -- qhdata_stxz_graph.template_group_copy definition
@@ -1077,7 +1076,7 @@ CREATE TABLE `template_index` (
   `is_show_unit` tinyint(4) DEFAULT '0' COMMENT '是否显示单位：0，不显示，1显示；',
   `unit_position` tinyint(4) DEFAULT '1' COMMENT '单位显示位置： 1 指标数值后方   2  指标名称后方',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=21789 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='模板指标表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='模板指标表';
 
 
 -- qhdata_stxz_graph.template_share definition
@@ -1116,7 +1115,7 @@ CREATE TABLE `TABLE_1` (
   `COLUMN_3` varchar(50) DEFAULT NULL,
   `COLUMN_4` varchar(127) DEFAULT NULL,
   PRIMARY KEY (`COLUMN_1`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- qhdata_stxz_index.index_conditions definition
@@ -1137,7 +1136,7 @@ CREATE TABLE `index_conditions` (
   `field_data_type` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字段类型',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_index_index_conditions_index_id` (`index_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9757 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标筛选器';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标筛选器';
 
 
 -- qhdata_stxz_index.index_custom definition
@@ -1156,7 +1155,7 @@ CREATE TABLE `index_custom` (
   `custom_hash` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '唯一标识',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_index_index_custom_direct_id_foreign_id` (`direct_id`,`foreign_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=47780 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标外部模块配置';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标外部模块配置';
 
 
 -- qhdata_stxz_index.index_derive_relate definition
@@ -1171,7 +1170,7 @@ CREATE TABLE `index_derive_relate` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_index_index_derive_relate_index_id` (`index_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=27001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='派生指标关联表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='派生指标关联表';
 
 
 -- qhdata_stxz_index.index_dynamic definition
@@ -1190,7 +1189,7 @@ CREATE TABLE `index_dynamic` (
   `param_hash` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '参数Hash',
   PRIMARY KEY (`id`),
   UNIQUE KEY `param_hash` (`param_hash`)
-) ENGINE=InnoDB AUTO_INCREMENT=523 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态报表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态报表';
 
 
 -- qhdata_stxz_index.index_field definition
@@ -1247,7 +1246,7 @@ CREATE TABLE `index_field` (
   `is_custom_area` tinyint(4) DEFAULT '0' COMMENT '是否自定义区域：0默认，1自定义',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_index_index_field_index_system_id_user_id` (`index_system_id`,`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=50223 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标信息';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标信息';
 
 
 -- qhdata_stxz_index.index_property definition
@@ -1270,7 +1269,7 @@ CREATE TABLE `index_property` (
   `show_unit` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '显示单位',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_index_index_property_index_id` (`index_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=20552 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标特征值';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标特征值';
 
 
 -- qhdata_stxz_index.index_system definition
@@ -1288,7 +1287,7 @@ CREATE TABLE `index_system` (
   `source_type` tinyint(4) NOT NULL DEFAULT '0' COMMENT '来源模块: 0, 默认;1,敏捷分析；',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_index_index_system_system_name` (`system_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=6562 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标库表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标库表';
 
 
 -- qhdata_stxz_index.index_system_direct definition
@@ -1310,7 +1309,7 @@ CREATE TABLE `index_system_direct` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_index_system_direct_idx_qhdata_stxz_index_index_syste_952b63` (`index_system_id`,`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=34893 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标库树结构表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标库树结构表';
 
 
 -- qhdata_stxz_index.index_system_permission definition
@@ -1327,7 +1326,7 @@ CREATE TABLE `index_system_permission` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `idx_index_system_permission_idx_qhdata_stxz_index_index_s_b7f941` (`index_system_id`,`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=397 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标库共享配置表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标库共享配置表';
 
 
 -- qhdata_stxz_index.index_system_version_record definition
@@ -1344,7 +1343,7 @@ CREATE TABLE `index_system_version_record` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `idx_index_system_version_record_idx_qhdata_stxz_index_ind_85ef89` (`index_system_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4810 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标库版本信息表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指标库版本信息表';
 
 
 
@@ -1391,7 +1390,7 @@ CREATE TABLE `infrastructure_collection` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `idx_infrastructure_collection_user_id` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2775 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='收藏表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='收藏表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_collection_label definition
@@ -1405,7 +1404,7 @@ CREATE TABLE `infrastructure_collection_label` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_infrastructure_collection_label_user_id_label_name` (`user_id`,`label_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=88 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='内容标签表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='内容标签表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_collection_label_relation definition
@@ -1419,7 +1418,7 @@ CREATE TABLE `infrastructure_collection_label_relation` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
   PRIMARY KEY (`id`),
   KEY `idx_infrastructure_collection_label_relation_collection_id` (`collection_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=381 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='内容标签表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='内容标签表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_content definition
@@ -1441,7 +1440,7 @@ CREATE TABLE `infrastructure_content` (
   `sequence` tinyint(4) NOT NULL DEFAULT '0' COMMENT '内容顺序',
   PRIMARY KEY (`id`),
   KEY `idx_infrastructure_content_user_id` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=8875 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='内容表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='内容表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_content_creation definition
@@ -1473,7 +1472,7 @@ CREATE TABLE `infrastructure_content_creation` (
   `label_type_id` bigint(20) DEFAULT NULL COMMENT '分类类别ID',
   `version_msg` tinyint(4) DEFAULT NULL COMMENT '编辑版本动作提示枚举',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6621 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据头条-创作表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据头条-创作表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_content_creation_extra definition
@@ -1489,7 +1488,7 @@ CREATE TABLE `infrastructure_content_creation_extra` (
   `content_of_areas` longtext COLLATE utf8mb4_unicode_ci COMMENT '区域内容',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3501 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='内容创作附加表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='内容创作附加表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_content_likes definition
@@ -1526,7 +1525,7 @@ CREATE TABLE `infrastructure_content_statistics` (
   UNIQUE KEY `idx_infrastructure_content_statistics_uni_qhdata_stxz_inf_090664` (`modules`,`relation_id`,`content_id`),
   KEY `idx_infrastructure_content_statistics_idx_qhdata_stxz_inf_ed675e` (`content_group_id`),
   KEY `idx_qhdata_stxz_infrastructure_content_statistics_content_id` (`content_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='内容统计表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='内容统计表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_filter definition
@@ -1544,7 +1543,7 @@ CREATE TABLE `infrastructure_filter` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10697 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- qhdata_stxz_infrastructure.infrastructure_followers definition
@@ -1561,7 +1560,7 @@ CREATE TABLE `infrastructure_followers` (
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_infrastructure_followers_user_id` (`user_id`),
   KEY `idx_qhdata_stxz_infrastructure_followers_to_user_id` (`to_user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=179 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='关注者表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='关注者表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_message definition
@@ -1584,7 +1583,7 @@ CREATE TABLE `infrastructure_message` (
   PRIMARY KEY (`id`),
   KEY `idx_infrastructure_message_user_id` (`user_id`),
   KEY `idx_infrastructure_message_push_content_id` (`push_content_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3337 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='消息';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='消息';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_message_record definition
@@ -1602,7 +1601,7 @@ CREATE TABLE `infrastructure_message_record` (
   PRIMARY KEY (`id`),
   KEY `idx_infrastructure_message_record_message_id` (`message_id`),
   KEY `idx_infrastructure_message_record_user_id` (`to_user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4488 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='消息接收用户';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='消息接收用户';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_message_template definition
@@ -1615,7 +1614,7 @@ CREATE TABLE `infrastructure_message_template` (
   `details` varchar(512) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '消息内容',
   PRIMARY KEY (`id`),
   UNIQUE KEY `scene` (`scene`)
-) ENGINE=InnoDB AUTO_INCREMENT=120 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='消息模板';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='消息模板';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_monitor_device_info definition
@@ -1643,9 +1642,8 @@ CREATE TABLE `infrastructure_monitor_device_info` (
   `created_at` timestamp NULL DEFAULT NULL COMMENT '创建时间',
   `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `CONS134240351` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='设备信息表';
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='设备信息表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_monitor_user_click_actions definition
@@ -1669,7 +1667,7 @@ CREATE TABLE `infrastructure_monitor_user_click_actions` (
   `env` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '环境信息',
   `ip_to_region` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'IP地址转地区',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2027681445972635651 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户点击行为表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户点击行为表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_monitor_user_view_actions definition
@@ -1696,7 +1694,7 @@ CREATE TABLE `infrastructure_monitor_user_view_actions` (
   `event_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '事件ID',
   `status` tinyint(4) DEFAULT NULL COMMENT '更新状态（1：未更新，2：定时任务更新，3：前端上报更新）',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2027681460149383170 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户点击行为表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户点击行为表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_permission definition
@@ -1715,7 +1713,7 @@ CREATE TABLE `infrastructure_permission` (
   `relation_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '关联ID，特定业务场景使用的业务ID',
   PRIMARY KEY (`id`),
   KEY `key_to_user` (`to_user`,`module_id`,`module`)
-) ENGINE=InnoDB AUTO_INCREMENT=5063 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- qhdata_stxz_infrastructure.infrastructure_public_label definition
@@ -1729,7 +1727,7 @@ CREATE TABLE `infrastructure_public_label` (
   `priority` bigint(20) DEFAULT NULL COMMENT '排序',
   `type_id` bigint(20) DEFAULT NULL COMMENT '分类类型ID',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=141 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='公共标签';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='公共标签';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_public_label_type definition
@@ -1742,7 +1740,7 @@ CREATE TABLE `infrastructure_public_label_type` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='公共标签类型表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='公共标签类型表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_push_content definition
@@ -1786,7 +1784,7 @@ CREATE TABLE `infrastructure_push_content` (
   KEY `idx_infrastructure_push_content_relation_id` (`relation_id`),
   KEY `idx_infrastructure_push_content_way` (`way`),
   KEY `idx_infrastructure_push_content_created_at` (`created_at`)
-) ENGINE=InnoDB AUTO_INCREMENT=2689 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_push_content_comments definition
@@ -1804,7 +1802,7 @@ CREATE TABLE `infrastructure_push_content_comments` (
   `reply_user_real_name` char(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '回复的用户的真实姓名',
   PRIMARY KEY (`id`),
   KEY `infrastructure_push_content_comments_push_content_id` (`push_content_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=512 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送内容评论表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送内容评论表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_push_content_copy definition
@@ -1857,7 +1855,7 @@ CREATE TABLE `infrastructure_push_content_extra` (
   `content_of_areas` longtext COLLATE utf8mb4_unicode_ci COMMENT '区域内容',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2151 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送内容附加表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送内容附加表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_push_content_extra_new definition
@@ -1885,7 +1883,7 @@ CREATE TABLE `infrastructure_push_content_label_relation` (
   `label_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '公共标签ID',
   PRIMARY KEY (`id`),
   KEY `idx_infrastructure_push_content_label_relation_push_content_id` (`push_content_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1804 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送和标签关系表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送和标签关系表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_push_content_likes definition
@@ -1903,7 +1901,7 @@ CREATE TABLE `infrastructure_push_content_likes` (
   PRIMARY KEY (`id`),
   KEY `idx_infrastructure_push_content_likes_push_content_id` (`push_content_id`),
   KEY `idx_infrastructure_push_content_likes_from_user_id` (`from_user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=239 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送内容点赞表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送内容点赞表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_push_content_read definition
@@ -1921,7 +1919,7 @@ CREATE TABLE `infrastructure_push_content_read` (
   PRIMARY KEY (`id`),
   KEY `idx_infrastructure_push_content_read_push_content_id` (`push_content_id`),
   KEY `idx_infrastructure_push_content_read_from_user_id` (`from_user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11080 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送内容阅读表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送内容阅读表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_push_content_record definition
@@ -1949,7 +1947,7 @@ CREATE TABLE `infrastructure_push_content_record` (
   PRIMARY KEY (`id`),
   KEY `idx_infrastructure_push_content_record_push_content_id` (`push_content_id`),
   KEY `idx_infrastructure_push_content_record_user_id` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3691 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送内容接收用户';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送内容接收用户';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_push_content_retweets definition
@@ -1962,10 +1960,9 @@ CREATE TABLE `infrastructure_push_content_retweets` (
   `user_real_name` varchar(128) NOT NULL DEFAULT '',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `id_93200703897600` (`id`),
   KEY `infrastructure_push_content_retweets_push_content_id` (`push_content_id`),
   KEY `infrastructure_push_content_retweets_from_user_id` (`from_user_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- qhdata_stxz_infrastructure.infrastructure_push_content_shares definition
@@ -1982,7 +1979,7 @@ CREATE TABLE `infrastructure_push_content_shares` (
   PRIMARY KEY (`id`),
   KEY `infrastructure_push_content_shares_from_user_id` (`from_user_id`),
   KEY `infrastructure_push_content_shares_push_content_id` (`push_content_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=168 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- qhdata_stxz_infrastructure.infrastructure_push_content_statistics definition
@@ -1999,7 +1996,7 @@ CREATE TABLE `infrastructure_push_content_statistics` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `idx_infrastructure_push_content_statistics_uni_qhdata_stx_00b20a` (`way`,`user_id`,`type`,`type_value`),
   KEY `idx_qhdata_stxz_infrastructure_push_content_statistics_user_id` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=140 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送统计表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推送统计表';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_push_content_sync_log definition
@@ -2034,7 +2031,7 @@ CREATE TABLE `infrastructure_sensitive_word_import_log` (
   `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=287 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏感词导入更新记录';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏感词导入更新记录';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_sensitive_word_manage definition
@@ -2051,7 +2048,7 @@ CREATE TABLE `infrastructure_sensitive_word_manage` (
   `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3430 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏感词管理';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='敏感词管理';
 
 
 -- qhdata_stxz_infrastructure.infrastructure_used_collection_folder definition
@@ -2065,7 +2062,7 @@ CREATE TABLE `infrastructure_used_collection_folder` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `idx_infrastructure_used_collection_folder_user_id` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='使用过的收藏文件夹表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='使用过的收藏文件夹表';
 
 
 
@@ -2105,7 +2102,7 @@ CREATE TABLE `template` (
   `query_by` tinyint(4) DEFAULT NULL,
   `area_config` text,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=183 DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
 -- qhdata_stxz_macro_search.upload_record definition
@@ -2127,7 +2124,7 @@ CREATE TABLE `upload_record` (
   `user_name` varchar(50) DEFAULT NULL,
   `user_roles` text,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=69 DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
 
@@ -2163,9 +2160,8 @@ CREATE TABLE `occur_period_convert` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `id_90772213654300` (`id`),
   KEY `idx_qhdata_stxz_graph_occur_period_convert_collection_id` (`collection_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- qhdata_stxz_report.report definition
@@ -2194,9 +2190,8 @@ CREATE TABLE `report` (
   `cover_url` varchar(200) DEFAULT NULL,
   `is_latest` tinyint(4) DEFAULT '0',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `id_90762783649800` (`id`),
   KEY `report_parent_id` (`parent_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- qhdata_stxz_report.report_copy_detail definition
@@ -2215,7 +2210,7 @@ CREATE TABLE `report_copy_detail` (
   `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=819 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表复制详情表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表复制详情表';
 
 
 -- qhdata_stxz_report.report_copy_task definition
@@ -2233,7 +2228,7 @@ CREATE TABLE `report_copy_task` (
   `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=583 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表复制任务表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报表复制任务表';
 
 
 -- qhdata_stxz_report.report_dynamic_text_input_config definition
@@ -2257,7 +2252,7 @@ CREATE TABLE `report_dynamic_text_input_config` (
   `instance_id` bigint(20) DEFAULT NULL COMMENT '数据源实例ID',
   `table_id` bigint(20) DEFAULT NULL COMMENT '数据表ID',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=8755 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态文本报告参数入参';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态文本报告参数入参';
 
 
 -- qhdata_stxz_report.report_dynamic_text_params definition
@@ -2291,7 +2286,7 @@ CREATE TABLE `report_dynamic_text_params` (
   `table_id` bigint(20) DEFAULT '0' COMMENT '数据表ID',
   `db_type` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据库类型；来自数据服务MYSQL，STARROCKS，DM，KINGBASE',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3996 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态文本参数表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态文本参数表';
 
 
 -- qhdata_stxz_report.report_dynamic_text_results definition
@@ -2313,7 +2308,7 @@ CREATE TABLE `report_dynamic_text_results` (
   `batch_id` bigint(20) DEFAULT NULL COMMENT '批次ID，用于强刷批量插入',
   PRIMARY KEY (`id`),
   KEY `idx_report_dynamic_text_results_text_param_id` (`text_param_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=30901 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态文本任务结果表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态文本任务结果表';
 
 
 -- qhdata_stxz_report.report_export_detail definition
@@ -2337,7 +2332,7 @@ CREATE TABLE `report_export_detail` (
   `need_pic` tinyint(4) DEFAULT NULL COMMENT '组件是否需要图片',
   `pic_uri` longtext COLLATE utf8mb4_unicode_ci COMMENT '图片URI MINIO地址',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1961 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='专题导出明细';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='专题导出明细';
 
 
 -- qhdata_stxz_report.report_export_task definition
@@ -2357,7 +2352,7 @@ CREATE TABLE `report_export_task` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=815 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='专题导出';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='专题导出';
 
 
 -- qhdata_stxz_report.report_history definition
@@ -2382,10 +2377,9 @@ CREATE TABLE `report_history` (
   `cover_url` varchar(200) DEFAULT NULL,
   `is_latest` tinyint(4) DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `id_90762641904000` (`id`),
   KEY `report_history_version` (`version`),
   KEY `report_id` (`report_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- qhdata_stxz_report.report_node definition
@@ -2416,7 +2410,7 @@ CREATE TABLE `report_node` (
   `page_jumps_provider_type` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '页面跳转厂商类型',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_report_report_node_special_id` (`special_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=12480 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='主题报告-页面节点表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='主题报告-页面节点表';
 
 
 -- qhdata_stxz_report.report_node_filter definition
@@ -2447,7 +2441,7 @@ CREATE TABLE `report_node_log` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_report_report_node_log_obj_id` (`obj_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=36348 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用于记录编辑页面及弹窗的日志';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用于记录编辑页面及弹窗的日志';
 
 
 -- qhdata_stxz_report.report_node_record definition
@@ -2463,7 +2457,7 @@ CREATE TABLE `report_node_record` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_report_report_node_record_node_id` (`node_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='主题报告-页面节点弹窗表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='主题报告-页面节点弹窗表';
 
 
 -- qhdata_stxz_report.report_node_window definition
@@ -2478,7 +2472,7 @@ CREATE TABLE `report_node_window` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_report_report_node_window_node_id` (`node_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=620 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='主题报告-页面节点弹窗表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='主题报告-页面节点弹窗表';
 
 
 -- qhdata_stxz_report.report_replace_detail definition
@@ -2505,7 +2499,7 @@ CREATE TABLE `report_replace_detail` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=564 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='替换进度表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='替换进度表';
 
 
 -- qhdata_stxz_report.report_replace_task definition
@@ -2519,7 +2513,7 @@ CREATE TABLE `report_replace_task` (
   `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=418 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='专题数据源替换任务表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='专题数据源替换任务表';
 
 
 -- qhdata_stxz_report.report_resource definition
@@ -2537,9 +2531,8 @@ CREATE TABLE `report_resource` (
   `version` int(11) DEFAULT '1',
   `resource_type` tinyint(4) DEFAULT NULL,
   `static_data` longtext,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `id_90762524962000` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- qhdata_stxz_report.report_resource_history definition
@@ -2559,9 +2552,8 @@ CREATE TABLE `report_resource_history` (
   `report_resource_id` bigint(20) DEFAULT NULL,
   `static_data` longtext,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `id_90762408466800` (`id`),
   KEY `report_resource_history_version` (`version`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- qhdata_stxz_report.report_share definition
@@ -2574,9 +2566,8 @@ CREATE TABLE `report_share` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
   `parent_id` bigint(20) NOT NULL DEFAULT '0',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `id_90762291694700` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- qhdata_stxz_report.report_special definition
@@ -2597,7 +2588,7 @@ CREATE TABLE `report_special` (
   `special_type` tinyint(4) DEFAULT '0' COMMENT '专题类型，0：固定尺寸 1：跨平台自适应',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_report_report_special_topic_id` (`topic_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3128 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='主题报告-专题表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='主题报告-专题表';
 
 
 -- qhdata_stxz_report.report_special_audit definition
@@ -2632,7 +2623,7 @@ CREATE TABLE `report_topic` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_report_report_topic_parent_id` (`parent_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1702 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='主题报告-主题目录表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='主题报告-主题目录表';
 
 
 -- qhdata_stxz_report.report_topic_share definition
@@ -2646,7 +2637,7 @@ CREATE TABLE `report_topic_share` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=213 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- qhdata_stxz_report.report_window_filter definition
@@ -2682,7 +2673,7 @@ CREATE TABLE `resource_refers` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=21935 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='专题节点资源血缘关系';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='专题节点资源血缘关系';
 
 
 
@@ -2723,7 +2714,7 @@ CREATE TABLE `auto_report` (
   `occur_period_formatted` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '数据期格式化后的值',
   `report_uri` varchar(256) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'MINIO文件地址',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=259 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='自动化报告';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='自动化报告';
 
 
 -- qhdata_stxz_text_report.auto_template definition
@@ -2740,24 +2731,28 @@ CREATE TABLE `auto_template` (
   `priority` bigint(20) DEFAULT '0' COMMENT '排序值 从小到大',
   `version` bigint(20) DEFAULT '0',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=266 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='自动化报告模板';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='自动化报告模板';
 
 
 -- qhdata_stxz_text_report.auto_template_extra definition
 
 CREATE TABLE `auto_template_extra` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `template_id` bigint(20) NOT NULL COMMENT '模板ID',
-  `version` bigint(20) NOT NULL COMMENT '模板版本号 倒序最新一条',
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '自增id',
+  `template_id` bigint(20) NOT NULL COMMENT '模板id',
+  `user_id` bigint(20) DEFAULT NULL COMMENT '用户id',
+  `user_real_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '用户真实姓名',
+  `version` bigint(20) DEFAULT '0' COMMENT '模板版本号 倒序最新一条',
   `html` longtext COLLATE utf8mb4_unicode_ci COMMENT '富文本内容 含占位符',
   `resource_map` longtext COLLATE utf8mb4_unicode_ci COMMENT '占位符基础配置',
-  `status` tinyint(4) NOT NULL COMMENT '模板状态 1正在写入 2生效中',
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  `deleted_at` timestamp NULL DEFAULT NULL,
+  `content` varchar(512) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '版本内容',
+  `status` tinyint(4) DEFAULT '1' COMMENT '模板状态 1保存中 2生效 3历史版本',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` timestamp NULL DEFAULT NULL COMMENT '更新时间',
+  `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
+  KEY `idx_auto_template_extra_template_id` (`template_id`),
   UNIQUE KEY `template_extra_version` (`template_id`,`version`)
-) ENGINE=InnoDB AUTO_INCREMENT=738 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='模板扩展表-储存配置';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='模板版本内容表';
 
 
 -- qhdata_stxz_text_report.auto_template_global_resource definition
@@ -2774,7 +2769,7 @@ CREATE TABLE `auto_template_global_resource` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   `value` longtext COLLATE utf8mb4_unicode_ci COMMENT '资源配置值',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=642 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='模板全局资源';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='模板全局资源';
 
 
 -- qhdata_stxz_text_report.auto_template_resource definition
@@ -2795,7 +2790,7 @@ CREATE TABLE `auto_template_resource` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `template_resource_unique_version` (`template_id`,`version`,`resource`)
-) ENGINE=InnoDB AUTO_INCREMENT=3248 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='自动化报告模板资源表 一对多';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='自动化报告模板资源表 一对多';
 
 
 -- qhdata_stxz_text_report.data_option definition
@@ -2818,7 +2813,7 @@ CREATE TABLE `data_option` (
   KEY `idx_qhdata_stxz_text_report_data_option_source` (`source`),
   KEY `idx_qhdata_stxz_text_report_data_option_source_id` (`source_id`),
   KEY `idx_qhdata_stxz_text_report_data_option_sub_source_id` (`sub_source_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1491 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据观点表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='数据观点表';
 
 
 -- qhdata_stxz_text_report.dynamic_resource definition
@@ -2838,7 +2833,7 @@ CREATE TABLE `dynamic_resource` (
   `deleted_at` timestamp NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_text_report_dynamic_resource_resource_id` (`resource_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5083 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态资源数据表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='动态资源数据表';
 
 
 -- qhdata_stxz_text_report.report definition
@@ -2868,7 +2863,7 @@ CREATE TABLE `report` (
   `is_latest` tinyint(4) DEFAULT '0' COMMENT '报告是否配置了最新数据期（0：否  1：是）',
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_text_report_report_parent_id` (`parent_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=545 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='文本报告模板表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='文本报告模板表';
 
 
 -- qhdata_stxz_text_report.report_history definition
@@ -2895,7 +2890,7 @@ CREATE TABLE `report_history` (
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_text_report_report_history_report_id` (`report_id`),
   KEY `idx_qhdata_stxz_text_report_report_history_version` (`version`)
-) ENGINE=InnoDB AUTO_INCREMENT=238 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='文本报告历史';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='文本报告历史';
 
 
 -- qhdata_stxz_text_report.report_resource definition
@@ -2916,7 +2911,7 @@ CREATE TABLE `report_resource` (
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_text_report_report_resource_report_id` (`report_id`),
   KEY `idx_qhdata_stxz_text_report_report_resource_resource_id` (`resource_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2437 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报告资源表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报告资源表';
 
 
 -- qhdata_stxz_text_report.report_resource_history definition
@@ -2939,7 +2934,7 @@ CREATE TABLE `report_resource_history` (
   KEY `idx_qhdata_stxz_text_report_report_resource_history_version` (`version`),
   KEY `idx_qhdata_stxz_text_report_report_resource_history_report_id` (`report_id`),
   KEY `idx_report_resource_history_idx_qhdata_stxz_text_report_r_57c3b0` (`report_resource_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1841 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报告资源表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报告资源表';
 
 
 -- qhdata_stxz_text_report.report_share definition
@@ -2955,7 +2950,7 @@ CREATE TABLE `report_share` (
   PRIMARY KEY (`id`),
   KEY `idx_qhdata_stxz_text_report_report_share_parent_id` (`parent_id`),
   KEY `idx_qhdata_stxz_text_report_report_share_report_id` (`report_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 
