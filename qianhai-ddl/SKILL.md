@@ -25,6 +25,83 @@ description: "前海一体化建表规范生成技能：根据需求描述先输
 - 遇到某字段类型不确定时，先在参考文件里搜同类字段的实际写法
 - 参考文件仅供参考，不要照抄表名；命名与业务保持一致
 
+## 大字段与主键/索引的方言限制（生成前必读）
+
+> 大字段指 `TEXT`、`CLOB`、`BLOB`、`LONGTEXT`、`JSON` 等可能按大对象/行外存储的类型。
+> **统一原则：主键使用短整型 `id`；不要把大字段放进主键或普通索引；含大字段的表必须先确认方言限制。**
+
+### 方言对照
+
+| 方言 | 含主键的表能否加大字段 | 大字段能否做主键/索引 | 关键限制 | 推荐做法 |
+|---|---|---|---|---|
+| MySQL / InnoDB | 可以 | 不能直接索引，需前缀 | 索引前缀 DYNAMIC/COMPRESSED 最大 3072 字节，COMPACT/REDUNDANT 最大 767 字节；LONGTEXT/BLOB 单列 <4GB，含大字段总行 <4GB | `id BIGINT` 主键；大字段作普通列；需要索引时加前缀长度 |
+| 达梦 DM | **聚集主键不行；非聚集主键可以** | 不行（聚集索引不支持大字段） | 聚集主键 + 大字段报 `-3243`；`PK_WITH_CLUSTER` 可能让普通 `PRIMARY KEY` 自动变聚集；已有聚集主键不能删除，报 `-3210` | 含大字段的表显式使用 `CONSTRAINT PK_... NOT CLUSTER PRIMARY KEY("ID")`；存量聚集主键表只能重建 |
+| 人大金仓 / PG | 可以 | LOB 列不能做主键/索引（金仓 MySQL 兼容模式）；原生 `TEXT` 可索引但不宜 | `TEXT/CLOB` 通过 TOAST 行外存储，堆表主键是独立唯一索引；大文本索引受 btree 键长限制 | `id BIGINT` 主键；大字段作普通列；避免对大文本建索引 |
+
+### 达梦（DM）聚集主键规则（重点）
+
+1. **聚集主键与大字段互斥**：`CLUSTER PRIMARY KEY` 表不能包含 `TEXT/CLOB/BLOB`，新增时报 `-3243: 表[...]中不能同时包含聚集 KEY 和大字段`；`TEXT` 也属于大字段，不要以为换成 `TEXT` 就能绕过。大字段通常也不能作为普通索引列，需要检索时应拆出独立的短编码/名称列。
+   非聚集主键表按 ROWID 组织，主键查询走二级唯一索引；含大字段时优先保证可维护性，接受这一性能差异。
+2. **普通 `PRIMARY KEY` 不代表非聚集**：达梦参数 `PK_WITH_CLUSTER` 控制缺省主键是否自动成为聚集主键（官方 FAQ 指出默认可能为 1，务必以实例为准）。建表前查询：
+   ```sql
+   SELECT * FROM V$DM_INI WHERE PARA_NAME = 'PK_WITH_CLUSTER';
+   ```
+   含大字段的表不要依赖该参数，直接显式写：
+   ```sql
+   CONSTRAINT "PK_<TABLE>" NOT CLUSTER PRIMARY KEY("ID")
+   ```
+3. **已有聚集主键不能直接改**：`DROP CLUSTER PRIMARY KEY` 语法不被所有版本支持；`DROP PRIMARY KEY` 会报 `-3210: 试图删除聚集主键`；聚集主键列也不能 `MODIFY/DROP`。
+4. **存量聚集主键表新增大字段只能重建表**：按“新建普通主键表 → 复制数据 → 改表名”迁移；不要只输出 `ALTER TABLE ... ADD COLUMN TEXT`，否则执行必然失败。
+5. **可选绕行方案**：达梦官方 FAQ 提到可先在另一列建聚集索引替代原聚集主键，再删除该聚集索引，使原主键转为非聚集，然后加大字段；该方案依赖版本与索引状态，必须实测后再用于生产。
+6. **小文本替代**：如果只是短 JSON、短配置，可用 `VARCHAR(2000/4000/8000)` 避免重建；仍受页大小、行长度和字符集影响，不能长期承载大快照。
+
+**达梦聚集主键表迁移模板**：
+
+```sql
+-- 1) 新建普通主键表（不要写 CLUSTER，也不要写 CLUSTERBTR）
+CREATE TABLE "<SCHEMA>"."<TABLE>_V13" (
+  "ID" BIGINT IDENTITY(1, 1) NOT NULL,
+  -- ... 原字段 + 新大字段 TEXT
+  "DATA_JSON" TEXT,
+  CONSTRAINT "PK_<TABLE>_V13" NOT CLUSTER PRIMARY KEY("ID")
+) STORAGE(ON "<TABLESPACE>");
+
+-- 2) 复制数据（保留原 ID；不支持 IDENTITY_INSERT 时去掉 ID 列，确认无外部引用）
+SET IDENTITY_INSERT "<SCHEMA>"."<TABLE>_V13" ON;
+INSERT INTO "<SCHEMA>"."<TABLE>_V13" ("ID", <原字段...>)
+SELECT "ID", <原字段...> FROM "<SCHEMA>"."<TABLE>";
+SET IDENTITY_INSERT "<SCHEMA>"."<TABLE>_V13" OFF;
+
+-- 3) 旧表改名备份，新表改名为正式表
+ALTER TABLE "<SCHEMA>"."<TABLE>" RENAME TO "<TABLE>_BAK";
+ALTER TABLE "<SCHEMA>"."<TABLE>_V13" RENAME TO "<TABLE>";
+
+-- 4) 重建索引（临时加 _V13 后缀避免与备份表索引重名）、补注释
+-- 5) 校验行数与业务功能后，再 DROP 备份表
+```
+
+- 复制必须使用**显式列清单**，不要 `INSERT INTO ... SELECT *`；源表新增字段时同步补充。
+- 迁移前备份数据库；迁移后核对行数、ID、索引、注释与业务功能。
+
+### MySQL / 人大金仓 / PostgreSQL 规则
+
+- **MySQL InnoDB**：主键即聚集索引，但 `TEXT/BLOB/LONGTEXT` 允许与主键共存，值存储在溢出页，**不需要修改主键**；`ALTER TABLE ... ADD LONGTEXT` 可直接执行。对大字段建索引必须指定前缀，且不要把大字段设为主键。
+- **人大金仓 / PostgreSQL**：堆表，主键是独立的唯一 B-tree 索引；`TEXT/CLOB` 与主键共存无冲突，大值由 TOAST 行外存储，`ALTER TABLE ... ADD TEXT` 可直接执行。金仓 MySQL 兼容模式下 `TEXT` 可能映射为 NCLOB/LOB，LOB 列本身不能做主键或索引列；独立 `id` 主键不受影响。原生 `TEXT` 虽可索引，但大文本应避免建索引。
+- 金仓开发规范参考：OLTP 表必须有主键或唯一约束；单表列数建议不超过 80；外键列必须建索引。
+
+**调研来源**：
+
+- 达梦错误码 FAQ（-3243 与 `PK_WITH_CLUSTER`）：https://eco.dameng.com/document/dm/zh-cn/faq/faq-errorcode
+- 达梦 SQL 语法 FAQ（聚集索引转非聚集的绕行方案、`NOT CLUSTER PRIMARY KEY`）：https://eco.dameng.com/document/dm/zh-cn/faq/faq-sql-gramm.html
+- 达梦管理表（聚集主键/聚集索引定义）：https://eco.dameng.com/document/dm/zh-cn/pm/management-table
+- 达梦聚集主键与大字段案例：https://www.modb.pro/db/34699 、https://www.modb.pro/db/34709
+- MySQL InnoDB Limits：https://dev.mysql.com/doc/refman/8.0/en/innodb-limits.html
+- MySQL Externally Stored Fields in InnoDB：https://dev.mysql.com/blog-archive/externally-stored-fields-in-innodb/
+- MySQL Column Indexes（TEXT/BLOB 前缀索引）：https://dev.mysql.com/doc/refman/8.4/en/column-indexes.html
+- 金仓数据库限制（TOAST/堆页）：https://help.kingbase.com.cn/v8/admin/reference/ref-database-parameter/appendixes/database_limits.html
+- 金仓 TextField/LOB 限制：https://help.kingbase.com.cn/v9.3.11/PDF/KingbaseES%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%BC%96%E7%A8%8B%E5%BC%80%E5%8F%91%E6%A1%86%E6%9E%B6-Django.pdf
+- 金仓数据库开发规范：https://help.kingbase.com.cn/v9.3.11/development/application-develop-guide/development_specifications.html
+
 ## 何时触发本技能
 
 - 用户明确说："使用前海一体化建表技能"、"使用前海建表技能"、"前海一体化 DDL 技能"
@@ -114,13 +191,16 @@ MySQL 产出后立即追问（使用 `AskUserQuestion` 或明确文字提问）�
 **关键差异**：
 - **强制大写**：Schema、表名、字段名全部大写并用**双引号**包裹：`"QHDATA_STXZ_AGILE_ANALYSIS"."ANALYSIS_DEFAULT_MODULES"`
 - **自增语法**：`"ID" BIGINT IDENTITY(1, 1) NOT NULL`（不用 AUTO_INCREMENT）
-- **主键关键字**：`CLUSTER PRIMARY KEY("ID")` 或 `PRIMARY KEY("ID")`（推荐 CLUSTER）
+- **主键关键字**：
+  - 无大字段：可使用 `CLUSTER PRIMARY KEY("ID")`；
+  - **含 `TEXT/CLOB/BLOB` 等大字段：必须显式使用 `CONSTRAINT "PK_<TABLE>" NOT CLUSTER PRIMARY KEY("ID")`，禁止 `CLUSTER PRIMARY KEY`，也不要依赖普通 `PRIMARY KEY` 的默认行为（受 `PK_WITH_CLUSTER` 影响）**；
+  - 存量聚集主键表要加大字段时，不能直接 `ALTER TABLE ... ADD COLUMN TEXT`，必须输出“新建普通主键表 → 复制 → 改名”的重建迁移脚本，详见前文“大字段与主键/索引的方言限制”。
 - **时间类型**：`TIMESTAMP(0)`，去掉 `DEFAULT CURRENT_TIMESTAMP` 与 `ON UPDATE`（DM 由业务/触发器控制）
 - **注释拆分**：不能内联 COMMENT，需要在建表后逐行 `COMMENT ON TABLE ...` / `COMMENT ON COLUMN ...`
 - **CHECK 非负约束**：对无符号语义字段追加 `CHECK("字段" >= 0)`
 - **无 ENGINE / CHARSET**：整条 `ENGINE=InnoDB ... COMMENT=...` 尾巴全部删除
 - **索引**：`CREATE OR REPLACE INDEX "SCHEMA"."IDX_NAME" ON "SCHEMA"."TABLE"("COL" ASC);`
-- **文本类型**：`longtext` → `TEXT`；`tinyint` → `TINYINT`；`int(11)` → `INT`
+- **文本类型**：`longtext` → `TEXT`；`tinyint` → `TINYINT`；`int(11)` → `INT`。注意：达梦 `TEXT` 属于大字段，不能与聚集主键共存
 
 **DM 模板**：
 
@@ -132,6 +212,8 @@ CREATE TABLE "<SCHEMA>"."<TABLE_NAME>"
 "CREATED_AT" TIMESTAMP(0) NOT NULL,
 "UPDATED_AT" TIMESTAMP(0),
 "DELETED_AT" TIMESTAMP(0),
+-- 无大字段：CLUSTER PRIMARY KEY("ID")
+-- 含大字段：CONSTRAINT "PK_<TABLE_NAME>" NOT CLUSTER PRIMARY KEY("ID")
 CLUSTER PRIMARY KEY("ID"),
 CHECK("<FIELD>" >= 0))  ;
 
@@ -207,6 +289,8 @@ CREATE INDEX idx_<table>_<field> ON <table_name> (<field>);
 
 > **新增方言时，仅在此表新增一列即可**。
 
+> **大字段提示**：达梦 `TEXT/CLOB/BLOB` 属于大字段，不能与聚集主键共存；MySQL `LONGTEXT/BLOB` 可与非大字段主键共存但索引需前缀；金仓/PG `TEXT` 通过 TOAST 存储，避免对大文本建索引。详见前文“大字段与主键/索引的方言限制”。
+
 ## 语法差异对照表
 
 | 主题 | MySQL | 达梦 (DM) | 金仓 / PG | Oracle | SQL Server |
@@ -214,7 +298,7 @@ CREATE INDEX idx_<table>_<field> ON <table_name> (<field>);
 | Schema 切换 | `use <db>;` | `"SCHEMA"."TABLE"` 全限定 | `SET SCHEMA '<schema>';` | `<schema>.<table>` | `USE <db>;` + `<schema>.<table>` |
 | 标识符引用 | `` `name` ``（反引号，可选） | `"NAME"`（双引号，必须大写） | `name`（小写默认）/ `"Name"` | `"NAME"` | `[name]` |
 | 自增策略 | `AUTO_INCREMENT` | `IDENTITY(1,1)` | `BIGSERIAL` / `IDENTITY` | `SEQUENCE + TRIGGER` | `IDENTITY(1,1)` |
-| 主键 | `PRIMARY KEY (id)` | `CLUSTER PRIMARY KEY("ID")` | `id BIGSERIAL PRIMARY KEY` | `CONSTRAINT PK_<t> PRIMARY KEY (id)` | `PRIMARY KEY (id)` |
+| 主键 | `PRIMARY KEY (id)` | `CLUSTER PRIMARY KEY("ID")`；含大字段用 `NOT CLUSTER PRIMARY KEY("ID")` | `id BIGSERIAL PRIMARY KEY` | `CONSTRAINT PK_<t> PRIMARY KEY (id)` | `PRIMARY KEY (id)` |
 | 注释-表 | 表尾 `COMMENT='...'` | `COMMENT ON TABLE "...".. IS '...';` | `COMMENT ON TABLE ... IS '...';` | `COMMENT ON TABLE ...` | `sp_addextendedproperty ...` |
 | 注释-字段 | 字段行内 `COMMENT '...'` | `COMMENT ON COLUMN "...".. IS '...';` | `COMMENT ON COLUMN ... IS '...';` | `COMMENT ON COLUMN ...` | `sp_addextendedproperty ...` |
 | 索引 | 表内 `KEY \`idx\` (col)` | 表外 `CREATE OR REPLACE INDEX ...` | 表外 `CREATE INDEX ...` | 表外 `CREATE INDEX ...` | 表外 `CREATE INDEX ...` |
@@ -324,6 +408,10 @@ CREATE INDEX idx_application_classify_manage_id_priority
 - [ ] 主键策略（默认 BIGINT 自增）
 - [ ] 是否附带 `created_at / updated_at / deleted_at` 通用字段
 - [ ] 索引清单是否明确
+- [ ] 是否包含 `TEXT/CLOB/BLOB/LONGTEXT/JSON` 等大字段
+- [ ] 达梦含大字段时，主键是否显式使用 `NOT CLUSTER PRIMARY KEY`（或确认 `PK_WITH_CLUSTER=0`）
+- [ ] 达梦存量聚集主键表需要大字段时，是否输出“新建表 → 复制 → 改名”的重建迁移脚本
+- [ ] MySQL / 金仓的大字段是否仅作为普通列，索引是否避免或使用前缀
 - [ ] MySQL 是否需要指定 Schema (`use <db>;`)
 - [ ] 是否已主动询问用户"是否需要生成其他方言脚本"
 - [ ] 用户要求的方言是否有对应参考（若无，是否已提示"人工复核"）
