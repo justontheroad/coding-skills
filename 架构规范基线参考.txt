@@ -1,0 +1,51 @@
+# 架构规范基线
+## 技术基线
+
+| 层 | 选型 |
+| 语言 | PHP 8.3+ |
+| 框架 | Laravel 13.x |
+| 前端交互 | Livewire 3.x |
+| 模板 | Blade |
+| 样式 | Tailwind CDN（MVP期） |
+| 数据库 | MariaDB 10.3+ |
+| 测试 | Pest |
+| 代码质量 | Pint + PHPStan  |
+| AI开发工具 | Claude Code + Laravel Boost |
+| 版本控制 | git + Conventional Commits |
+
+## 分层架构
+
+HTTP请求 → Route → Controller / Livewire → Service → Eloquent Model → MariaDB
+
+| 层 | 职责 |
+| Route | URL映射、中间件挂载 |
+| Controller/Livewire组件 | 接收输入、调用Service、返回响应 |
+| Service | 全部业务逻辑、业务验证、留痕写入 |
+| Eloquent Model | 数据访问、关联、访问器 |
+
+## 目录结构约定
+
+app/
+├── Http/Controllers/      # 薄的HTTP入口
+├── Livewire/              # Livewire组件
+│   └── [组件名].php       # 与 resources/views/livewire/ 下blade同名对应
+├── Models/                # Eloquent模型
+├── Services/              # 业务逻辑层
+├── Support/               # 工具类
+└── Policies/              # 权限策略
+resources/views/
+├── layouts/               # 布局母版
+├── livewire/              # 与app/Livewire/一一对应
+└── pages/                 # 静态页
+database/
+├── migrations/            # 表结构唯一事实源
+└── seeders/               # 测试数据
+
+## 编码规范
+## 安全基线
+## 数据纪律
+## 测试规范
+## 质量门槛
+## 部署
+## AI协作约定
+## 红线清单
